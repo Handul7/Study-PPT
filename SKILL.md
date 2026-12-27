@@ -18,11 +18,11 @@ description: 대본이나 주제를 받아 스터디·발표용 HTML 프레젠�
 ### 1. 재료 확인
 `references/script-template.md`의 "필요한 정보"와 "대본 점검"으로 대본을 먼저 살핀다.
 - 대본이 있으면 걸리는 것만 한 번에 묻는다(3개 이내). 없으면 바로 2단계로 간다.
-- 주제만 있으면 같은 파일의 빈칸 양식을 보여준다. AI 서비스를 소개하거나 매주 하는 스터디면 "매주 스터디용 대본" 양식을 쓴다. 사용자가 원하면 양식을 채운 대본 초안을 먼저 쓰고 확인을 받는다. 조사해서 채운 사실은 `sources.md`에 주소와 확인한 날짜를 남긴다.
+- 주제만 있으면 같은 파일의 빈칸 양식을 보여준다. 도구나 서비스를 소개하는 자리면 "서비스 소개형 대본" 양식이 맞는다. 사용자가 원하면 양식을 채운 대본 초안을 먼저 쓰고 확인을 받는다. 조사해서 채운 사실은 `sources.md`에 주소와 확인한 날짜를 남긴다.
 - **실제 값이 필요한 칸과 발표자의 경험은 추측해서 채우지 않는다.**
 
 ### 2. 장면 목록 초안 → 승인
-먼저 `references/lessons-learned.md`(지난 피드백), `references/scene-list.md`(형식, 테마, 출처), `references/diagrams.md`(도식 10종, 아이콘 목록)를 읽는다.
+먼저 `~/.config/study-ppt/lessons.md`(사용자의 지난 피드백, 있을 때만)와 `references/lessons-learned.md`, `references/scene-list.md`(형식, 테마, 출처), `references/diagrams.md`(도식 10종, 아이콘 목록)를 읽는다.
 장면을 나눈 뒤 **파일을 만들기 전에 덱 테마와 아래 표를 먼저 보여주고 승인을 받는다.** 발표가 임박했다고 하면 승인을 건너뛰고 바로 만든 뒤, 임의로 정한 것을 보고한다.
 
 | # | 헤드라인 | 도식 | 들어갈 내용(아이콘) | 출처 | 클릭 수 |
@@ -38,6 +38,7 @@ description: 대본이나 주제를 받아 스터디·발표용 HTML 프레젠�
 - **서비스·회사 이름에는 실제 아이콘을 쓴다.** 등록된 이름은 빌드가 자동으로 붙인다. 덱에 나오는 서비스 중 `diagrams.md` 목록에 없는 것은 만들기 전에 인터넷에서 찾아 `app-icon.mjs`로 등록한다(앱이 없으면 `--site 공식주소`). 개발사를 확인하고, 끝내 못 구하면 `letter:첫글자`를 쓴다.
 - **딱 맞는 아이콘이 없으면 간단하고 재미있는 SVG를 직접 그린다**(덱마다 한두 개). 그리는 법은 `diagrams.md`의 "직접 그리는 재미있는 아이콘". 로고는 그리지 않는다.
 - **이모지(`emoji`)는 덱마다 서너 곳만.** 강조할 장면의 헤드라인 끝에 하나씩 붙인다.
+- **덱 언어는 대본의 언어를 따른다.** 한국어가 기본이고, 영어 덱은 맨 위에 `"lang": "en"`을 쓴다(화면 문구와 글자 수 기준이 영어에 맞게 바뀐다). 다른 언어는 아직 지원하지 않는다고 알린다.
 - **덱 테마는 주제와 분위기로 고른다**(`scene-list.md`의 테마 표). 장면마다 바꾸는 것은 장 구분이나 분위기가 바뀌는 곳 한두 군데만.
 
 ### 3. 만들기
@@ -69,7 +70,7 @@ node "$SKILL_DIR/templates/html-deck/build.mjs" scenes.json deck.html
 ### 5. 보고
 - 파일 위치와 조작법(아래 표)을 알려준다.
 - **임의로 정한 것**을 따로 적는다(나눈 장면 수, 고른 도식, 줄인 문장, 비워 둔 값).
-- 사용자가 고친 점이 반복되는 종류라면 `references/lessons-learned.md`에 한 줄로 추가할지 묻는다.
+- 사용자가 고친 점이 반복되는 종류라면 `~/.config/study-ppt/lessons.md`에 한 줄로 추가할지 묻는다.
 
 | 키 | 동작 |
 |---|---|
@@ -112,8 +113,9 @@ node "$SKILL_DIR/templates/html-deck/build.mjs" scenes.json deck.html
 | `references/script-template.md` | 매번 재료를 확인할 때 (필요한 정보, 분량, 빈칸 양식, 대본 점검) |
 | `references/script-examples.md` | 대본이 없거나, 사용자가 대본 쓰는 법을 물을 때 |
 | `references/design-rules.md` | 색·폰트를 바꾸거나 새 도식을 추가할 때 |
-| `references/lessons-learned.md` | 매번 시작할 때 (지난 피드백) |
-| `templates/html-deck/scenes.example.json` | 완성 예시가 필요할 때 |
+| `~/.config/study-ppt/lessons.md` | 매번 시작할 때 (사용자의 지난 피드백, 없으면 넘어간다) |
+| `references/lessons-learned.md` | 매번 시작할 때 (공통 피드백과 적는 법) |
+| `templates/html-deck/scenes.example.json` | 완성 예시가 필요할 때 (영어는 `scenes.example.en.json`) |
 
 ## 영상 출력에 대해
-이 스킬은 HTML 프레젠테이션만 만든다(영상 파일을 슬라이드에 넣어 재생하는 것은 된다). 덱 자체를 유튜브 편집용 영상(MP4, 투명 `.mov`)으로 뽑아 달라고 하면, 아직 이 스킬에 포함되지 않았다고 알리고 `remotion-best-practices` 스킬을 안내한다.
+이 스킬은 HTML 프레젠테이션만 만든다(영상 파일을 슬라이드에 넣어 재생하는 것은 된다). 덱 자체를 유튜브 편집용 영상(MP4, 투명 `.mov`)으로 뽑아 달라고 하면, 아직 이 스킬에 포함되지 않았다고 알리고 Remotion 같은 영상 제작 도구를 안내한다.

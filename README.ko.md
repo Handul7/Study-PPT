@@ -3,8 +3,9 @@
 <p align="center"><a href="README.md">English</a> · <b>한국어</b></p>
 
 <p align="center">
+  <a href="https://handul7.github.io/Study-PPT/ko/"><img alt="demo" src="https://img.shields.io/badge/demo-open-4c8a52?style=flat-square"></a>
   <a href="LICENSE"><img alt="Code: MIT" src="https://img.shields.io/badge/code-MIT-4c8a52?style=flat-square"></a>
-  <img alt="works with: Claude, ChatGPT Codex, Gemini" src="https://img.shields.io/badge/works_with-Claude_·_Codex_·_Gemini-31405f?style=flat-square">
+  <img alt="works with: Claude Code, Codex, Antigravity" src="https://img.shields.io/badge/works_with-Claude_Code_·_Codex_·_Antigravity-31405f?style=flat-square">
   <img alt="node: 18+" src="https://img.shields.io/badge/node-18+-31405f?style=flat-square">
   <img alt="packages: none" src="https://img.shields.io/badge/packages-none-31405f?style=flat-square">
 </p>
@@ -17,10 +18,12 @@
 
 | 항목 | 내용 |
 | --- | --- |
-| 주소 | 없음. 내 컴퓨터에서 파일로 열립니다 |
+| 주소 | [예시 덱 열어 보기](https://handul7.github.io/Study-PPT/ko/) |
 | 만든 방법 | JavaScript, HTML, CSS |
 | 실행 환경 | Claude Code, Codex, Antigravity(Gemini)와 Node.js 18 이상 |
 | 공개 범위 | 공개 |
+
+한국어와 영어 덱을 만들 수 있습니다. 다른 언어는 아직 지원하지 않습니다.
 
 ## 하는 일
 
@@ -46,7 +49,7 @@ git clone https://github.com/Handul7/Study-PPT.git ~/.agents/skills/study-ppt
 git clone https://github.com/Handul7/Study-PPT.git ~/.gemini/config/skills/study-ppt
 ```
 
-셋 다 쓴다면 아무 곳에나 `study-ppt`라는 이름으로 한 번만 받고 `scripts/sync-skills.sh`를 실행하세요. 세 곳에 모두 연결됩니다.
+셋 다 쓴다면 아무 곳에나 `study-ppt`라는 이름으로 한 번만 받고 `scripts/sync-skills.sh`를 실행하세요(macOS, Linux). 세 곳에 모두 연결됩니다.
 
 새 대화를 열고 이렇게 말합니다.
 
@@ -83,6 +86,7 @@ node templates/html-deck/build.mjs templates/html-deck/scenes.example.json deck.
 | [대본 예시](references/script-examples.md) | 대본 전문과 그 결과 |
 | [도식과 아이콘](references/diagrams.md) | 도식마다 쓰는 법과 제한 |
 | [장면 목록](references/scene-list.md) | `scenes.json` 형식 |
+| [피드백](references/lessons-learned.md) | 내 취향을 적어 두는 곳 |
 | [디자인 규칙](references/design-rules.md) | 색, 글자, 도식 추가 |
 
 ## 폴더
@@ -91,7 +95,9 @@ node templates/html-deck/build.mjs templates/html-deck/scenes.example.json deck.
 | --- | --- |
 | `references/` | 에이전트가 읽는 규칙 |
 | `templates/html-deck/` | 덱 템플릿과 빌드 코드 |
-| `scripts/` | 에이전트마다 스킬 연결 |
+| `scripts/` | 에이전트마다 스킬 연결, 데모 다시 만들기 |
+| `tests/` | 빌드 점검 |
+| `docs/` | 예시 덱과 이 페이지의 그림 |
 
 ## 감사한 분
 

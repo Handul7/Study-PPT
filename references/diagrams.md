@@ -85,6 +85,8 @@ node "$SKILL_DIR/templates/html-deck/app-icon.mjs" --id 번호 --name 영문이�
 node "$SKILL_DIR/templates/html-deck/app-icon.mjs" --site https://공식주소 --name 영문이름 --label "표시 이름" --aka "한글 이름"
 ```
 
+- 한국 앱스토어에 없으면 미국 앱스토어에서도 찾는다. 다른 나라는 `--country jp`처럼 쓴다.
+- 등록한 것은 그 덱(`icons/brands.json`)에서만 쓴다. 자주 쓰는 서비스는 `--global`을 붙이면 모든 덱에서 쓴다(`~/.config/study-ppt/brands.json`).
 - 비슷한 이름의 사칭 앱이 많다. 개발사가 맞는지 꼭 본다.
 - 둘 다 안 되면(홈페이지가 접속을 막는 Midjourney 등) 웹에서 공식 자료실을 찾아 로고를 `icons/이름.png`로 저장해 `"./icons/이름.png"`로 쓰거나 `"letter:첫글자"`를 쓴다.
 - `--aka`에는 일상 낱말과 겹치는 이름을 넣지 않는다(Linear, Zoom은 그래서 자동으로 붙지 않는다. `icon`으로 직접 쓴다).
@@ -214,7 +216,7 @@ node "$SKILL_DIR/templates/html-deck/app-icon.mjs" --site https://공식주소 -
 - 영상 파일은 덱에 넣지 않는다. `deck.html` 기준 경로(예: `clip.mp4`, `media/demo.mp4`)에 파일을 두고, 덱을 옮길 때 함께 옮긴다. 없으면 빌드가 "주의"로 알려준다.
 - `start`(선택): 시작 위치. 초(`90`) 또는 `"1:30"`.
 - `caption`(선택): 영상 아래 한 줄(30자 이내).
-- `poster`(선택): 재생 전 보여줄 그림 주소나 경로.
+- `poster`(선택): 재생 전 보여줄 그림 주소나 경로(png, jpg, webp 등). `deck.html` 기준 경로다.
 - 재생: 유튜브는 썸네일로 나오고(빌드할 때 받아 덱에 넣는다), 누르면 새 창에서 열린다. 영상 파일만 슬라이드 안에서 재생된다.
 - 유튜브 영상을 인용하면 `source`도 함께 넣는다.
 - 클릭: 영상 1 + (`caption`이 있으면 1).

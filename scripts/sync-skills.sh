@@ -6,7 +6,7 @@
 set -euo pipefail
 
 SRC="$(cd "$(dirname "$0")/.." && pwd -P)"
-NAME="$(basename "$SRC")"
+NAME="study-ppt" # 받은 폴더 이름과 상관없이 SKILL.md의 name과 같아야 한다.
 MODE="${1:-link}"
 TARGETS=("$HOME/.claude/skills" "$HOME/.agents/skills" "$HOME/.gemini/config/skills")
 
@@ -23,7 +23,7 @@ for dir in "${TARGETS[@]}"; do
     --remove) echo "해제: $dest" ;;
     --copy)
       mkdir -p "$dest"
-      (cd "$SRC" && tar cf - SKILL.md references templates) | (cd "$dest" && tar xf -)
+      (cd "$SRC" && tar cf - SKILL.md LICENSE THIRD_PARTY.md references templates) | (cd "$dest" && tar xf -)
       echo "$SRC" > "$dest/.synced-from"
       echo "복사: $dest" ;;
     *) ln -s "$SRC" "$dest"; echo "연결: $dest -> $SRC" ;;

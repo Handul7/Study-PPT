@@ -1,0 +1,16 @@
+{
+  "title": "How to choose an AI assistant",
+  "lang": "en",
+  "theme": "sky",
+  "scenes": [
+    { "headline": "How to choose an AI assistant?", "diagram": "title", "data": { "sub": "Study group, week 3 · Assistants A, B and C", "icon": "robot" }, "note": "Three things to look at, and what a week of use showed." },
+    { "headline": "You explain the same thing twice", "diagram": "progress", "data": { "items": [{ "label": "\"Plan my week\"", "percent": 20 }, { "label": "\"The plan I sent\"", "percent": 0 }], "loop": "From zero" }, "note": "Without memory, the second request starts over." },
+    { "headline": "Look at just three things", "diagram": "icons", "data": { "items": [{ "icon": "memory", "label": "Memory" }, { "icon": "link", "label": "Tools" }, { "icon": "bolt", "label": "Automation" }] } },
+    { "headline": "This is how an assistant works", "diagram": "flow", "data": { "nodes": [{ "text": "Request", "icon": "chat" }, { "text": "Check memory", "icon": "memory" }, { "text": "Use tools", "icon": "bolt" }, { "text": "Answer", "icon": "check" }], "caption": "The middle two make the difference" } },
+    { "headline": "With memory, you explain less", "diagram": "pair", "data": { "left": { "title": "No memory", "icon": "question", "lines": ["Explain every time", "Same questions again"], "badge": "×" }, "right": { "title": "Memory", "icon": "memory", "lines": ["Picks up where I left", "Knows how I work"], "badge": "✓", "invert": true } } },
+    { "headline": "Set permissions before you start", "diagram": "card", "theme": "night", "data": { "title": "permissions.md", "lines": ["Read: calendar, mail", "Write: calendar only", "Payments: always ask"], "pill": "How far?" } },
+    { "headline": "After a week of use", "diagram": "compare", "data": { "columns": [{ "text": "Assistant A", "icon": "chat" }, { "text": "Assistant B", "icon": "robot" }, { "text": "Assistant C", "icon": "phone" }], "rows": ["Memory", "Tools", "Automation"], "cells": [["o", "o", "x"], ["o", "x", "o"], ["x", "o", "o"]] }, "note": "Made-up results for the example." },
+    { "headline": "Try it, fix it, hand it over again", "diagram": "cycle", "data": { "nodes": [{ "text": "Hand over", "icon": "robot" }, { "text": "Check result", "icon": "search" }, { "text": "Fix the brief", "icon": "pen" }], "center": "Every week" } },
+    { "headline": "Check these before you choose", "diagram": "checklist", "data": { "title": "Checklist", "items": [{ "text": "Three tasks I do often", "checked": true }, { "text": "Tools it must connect to", "checked": true }, "How much I can hand over"] } }
+  ]
+}

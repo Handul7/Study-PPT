@@ -481,7 +481,8 @@ html:not(.is-page) .headline { left: 150px; width: 1620px; top: 176px; text-alig
 html:not(.is-page) .slide.is-title .headline { top: auto; bottom: 500px; width: 960px; font-size: 128px; line-height: 1.12; white-space: normal; text-wrap: balance; }
 html:not(.is-page) .slide.is-title.long .headline { font-size: 104px; }
 html:not(.is-page) .slide.is-title.longer .headline { font-size: 84px; }
-html:not(.is-page) .is-title .sub { left: 156px; top: 616px; width: 900px; text-align: left; font-size: 40px; color: #E9DDBB; }
+html:not(.is-page) .is-title .sub { left: 156px; top: 616px; width: 900px; text-align: left; font-size: 40px; }
+html:not(.is-page) .is-title.theme-night .sub { color: #E9DDBB; }
 html:not(.is-page) .is-title .title-icons { left: 156px; top: 740px; width: 900px; justify-content: flex-start; gap: 22px; }
 html:not(.is-page) .is-title .title-icons > * { width: 84px !important; height: 84px !important; }
 html:not(.is-page) .world { right: 120px; top: 170px; width: 740px; }
@@ -515,46 +516,58 @@ html:not(.is-page) .icon-cell .label { margin-top: 28px; }
 <div id="stage"><div id="note"></div><div id="page"></div></div>
 <div id="touch">
   <div id="touch-text"></div>
-  <div id="touch-bar"><button id="t-prev" type="button">이전</button><button id="t-big" type="button">크게</button><button id="t-page" type="button">스크롤</button><button id="t-next" type="button">다음</button></div>
+  <div id="touch-bar"><button id="t-prev" type="button" data-t="prev"></button><button id="t-big" type="button" data-t="big"></button><button id="t-page" type="button" data-t="scroll"></button><button id="t-next" type="button" data-t="next"></button></div>
 </div>
-<button id="unrotate" type="button">닫기</button>
-<button id="present" type="button">발표 화면</button>
+<button id="unrotate" type="button" data-t="close"></button>
+<button id="present" type="button" data-t="present"></button>
 <div id="pad"></div>
 <div id="lens" aria-hidden="true" inert><div class="view"></div></div>
 <div id="tools">
-  <div class="panel" role="radiogroup" aria-label="펜 색"></div>
-  <button id="t-lens" type="button" aria-pressed="false" aria-label="돋보기" title="돋보기 (M)"></button>
-  <button id="t-pen" type="button" aria-pressed="false" aria-label="펜" title="펜 (P)"></button>
+  <div class="panel" role="radiogroup" data-label="penColor"></div>
+  <button id="t-lens" type="button" aria-pressed="false" data-label="lens" data-key="M"></button>
+  <button id="t-pen" type="button" aria-pressed="false" data-label="pen" data-key="P"></button>
 </div>
 
 <div id="help">
-  <button id="t-help" type="button" aria-expanded="false" aria-controls="keys" aria-label="단축키 보기" title="단축키 (I)">i</button>
+  <button id="t-help" type="button" aria-expanded="false" aria-controls="keys" data-label="showKeys" data-key="I">i</button>
   <div id="keys" hidden>
-    <h2>단축키</h2>
+    <h2 data-t="keys"></h2>
     <dl>
-      <dt><kbd>→</kbd><kbd>Space</kbd></dt><dd>다음 (화면을 눌러도 됨)</dd>
-      <dt><kbd>←</kbd></dt><dd>이전</dd>
-      <dt><kbd>A</kbd></dt><dd>이 장 전부 보기</dd>
-      <dt><kbd>F</kbd></dt><dd>전체 화면</dd>
-      <dt><kbd>N</kbd></dt><dd>발표자 메모</dd>
-      <dt><kbd>M</kbd></dt><dd>돋보기 (스크롤로 배율 조절)</dd>
-      <dt><kbd>P</kbd></dt><dd>펜</dd>
-      <dt><kbd>Z</kbd><kbd>X</kbd></dt><dd>펜: 한 획 지우기, 모두 지우기</dd>
-      <dt><kbd>Home</kbd><kbd>End</kbd></dt><dd>처음, 끝</dd>
-      <dt><kbd>I</kbd></dt><dd>이 안내 열기, 닫기</dd>
-      <dt><kbd>Esc</kbd></dt><dd>안내, 돋보기, 펜 끄기</dd>
+      <dt><kbd>→</kbd><kbd>Space</kbd></dt><dd data-t="kNext"></dd>
+      <dt><kbd>←</kbd></dt><dd data-t="kPrev"></dd>
+      <dt><kbd>A</kbd></dt><dd data-t="kAll"></dd>
+      <dt><kbd>F</kbd></dt><dd data-t="kFull"></dd>
+      <dt><kbd>N</kbd></dt><dd data-t="kNote"></dd>
+      <dt><kbd>M</kbd></dt><dd data-t="kLens"></dd>
+      <dt><kbd>P</kbd></dt><dd data-t="kPen"></dd>
+      <dt><kbd>Z</kbd><kbd>X</kbd></dt><dd data-t="kInk"></dd>
+      <dt><kbd>Home</kbd><kbd>End</kbd></dt><dd data-t="kEnds"></dd>
+      <dt><kbd>I</kbd></dt><dd data-t="kHelp"></dd>
+      <dt><kbd>Esc</kbd></dt><dd data-t="kEsc"></dd>
     </dl>
   </div>
 </div>
 
 <!-- 장면 목록. build.mjs가 scenes.json 내용을 여기에 넣는다. 파일을 더블클릭해도 열리도록 내장한다. -->
 <script type="application/json" id="scenes-data">/*__SCENES__*/[]</script>
-<script type="application/json" id="assets-data">/*__ASSETS__*/{"icons":{},"emoji":{},"world":""}</script>
+<script type="application/json" id="assets-data">/*__ASSETS__*/{"icons":{},"emoji":{},"world":"","lang":"ko"}</script>
 <!--__LICENSES__-->
 
 <script>
 (() => {
   const scenes = JSON.parse(document.getElementById("scenes-data").textContent);
+  const ASSETS = JSON.parse(document.getElementById("assets-data").textContent);
+  // 화면에 나오는 문구. 언어를 추가하려면 한 줄을 더하고 build.mjs의 LANGS에 넣는다.
+  const TEXT = {
+    ko: { prev: "이전", next: "다음", big: "크게", scroll: "스크롤", close: "닫기", present: "발표 화면", penColor: "펜 색", lens: "돋보기", pen: "펜", keys: "단축키", showKeys: "단축키 보기", kNext: "다음 (화면을 눌러도 됨)", kPrev: "이전", kAll: "이 장 전부 보기", kFull: "전체 화면", kNote: "발표자 메모", kLens: "돋보기 (스크롤로 배율 조절)", kPen: "펜", kInk: "펜: 한 획 지우기, 모두 지우기", kEnds: "처음, 끝", kHelp: "이 안내 열기, 닫기", kEsc: "안내, 돋보기, 펜 끄기", youtube: "유튜브", link: "링크", skip: "시간이 밀리면 건너뛰기", again: "처음으로", playNew: "누르면 새 창에서 재생 ↗", playVideo: "영상 재생", openYoutube: "유튜브에서 열기 ↗", watchOn: "{site}에서 영상 보기", source: "출처", icons: "아이콘", notes: "설명 보기", red: "빨강", blue: "파랑", marker: "형광펜", undo: "한 획 지우기", clear: "이 장 모두 지우기" },
+    en: { prev: "Back", next: "Next", big: "Enlarge", scroll: "Scroll", close: "Close", present: "Present", penColor: "Pen color", lens: "Magnifier", pen: "Pen", keys: "Shortcuts", showKeys: "Show shortcuts", kNext: "Next (or click the slide)", kPrev: "Back", kAll: "Show the whole slide", kFull: "Full screen", kNote: "Speaker notes", kLens: "Magnifier (scroll to zoom)", kPen: "Pen", kInk: "Pen: undo a stroke, clear all", kEnds: "First, last", kHelp: "Open or close this list", kEsc: "Close the list, magnifier or pen", youtube: "YouTube", link: "Link", skip: "Skip if short on time", again: "Back to start", playNew: "Opens in a new window ↗", playVideo: "Play video", openYoutube: "Open on YouTube ↗", watchOn: "Watch on {site}", source: "Source", icons: "Icons", notes: "Show notes", red: "Red", blue: "Blue", marker: "Highlighter", undo: "Undo a stroke", clear: "Clear this slide" },
+  };
+  const T = window.deckText = TEXT[ASSETS.lang] || TEXT.ko;
+  document.querySelectorAll("[data-t]").forEach((n) => { n.textContent = T[n.dataset.t]; });
+  document.querySelectorAll("[data-label]").forEach((n) => {
+    n.setAttribute("aria-label", T[n.dataset.label]);
+    if (n.dataset.key) n.title = `${T[n.dataset.label]} (${n.dataset.key})`;
+  });
   const stage = document.getElementById("stage");
   const page = document.getElementById("page");
   const noteBox = document.getElementById("note");
@@ -660,7 +673,6 @@ html:not(.is-page) .icon-cell .label { margin-top: 28px; }
   };
   const LOOP = "M20 12a8 8 0 1 1-3-6.2M20 3v5h-5"; // 진행바의 "되풀이" 화살표(그려지는 선)
   // 덱에 쓰인 실제 앱 아이콘, 그림 파일, 이모지. build.mjs가 쓰인 것만 넣는다.
-  const ASSETS = JSON.parse(document.getElementById("assets-data").textContent);
   // name: 기본 아이콘 이름, 앱 이름(muse), 그림 파일("./logo.png"), 글자 배지("letter:퍼")
   const icon = (name, size, cls = "ic") => {
     const letter = /^letter:(.)$/u.exec(name);
@@ -703,13 +715,13 @@ html:not(.is-page) .icon-cell .label { margin-top: 28px; }
   // 주소만으로 영상인지 알 수 없는 곳(Threads 등)은 항목에 "video": true를 쓴다.
   const VIDEO_FILE = /\.(mp4|webm|mov|m4v)(\?|$)/i;
   const isVideo = (item) => Boolean(item.video || youtubeId(item.url) || /vimeo\.com\/|tiktok\.com\//i.test(item.url) || VIDEO_FILE.test(item.url));
-  const SITES = { "threads.com": "Threads", "threads.net": "Threads", "instagram.com": "Instagram", "x.com": "X", "twitter.com": "X", "tiktok.com": "TikTok", "vimeo.com": "Vimeo", "youtube.com": "유튜브", "youtu.be": "유튜브", "linkedin.com": "LinkedIn", "facebook.com": "Facebook" };
+  const SITES = { "threads.com": "Threads", "threads.net": "Threads", "instagram.com": "Instagram", "x.com": "X", "twitter.com": "X", "tiktok.com": "TikTok", "vimeo.com": "Vimeo", "youtube.com": T.youtube, "youtu.be": T.youtube, "linkedin.com": "LinkedIn", "facebook.com": "Facebook" };
   const siteOf = (url) => {
-    try { const host = new URL(url).hostname.replace(/^(www|m)\./, ""); return SITES[host] || host; } catch (e) { return "링크"; }
+    try { const host = new URL(url).hostname.replace(/^(www|m)\./, ""); return SITES[host] || host; } catch (e) { return T.link; }
   };
   // 발표자 메모: 시간과 "건너뛰기" 표시, 줄마다 한 문단, 주소는 누를 수 있는 링크로.
   const noteNodes = (scene) => {
-    const plan = [scene.time, scene.optional && "시간이 밀리면 건너뛰기"].filter(Boolean).join(" · ");
+    const plan = [scene.time, scene.optional && T.skip].filter(Boolean).join(" · ");
     const lines = [].concat(scene.note || []).flatMap((l) => String(l).split("\n")).filter((l) => l.trim());
     const out = lines.map((line) => {
       const p = document.createElement("p");
@@ -975,7 +987,7 @@ html:not(.is-page) .icon-cell .label { margin-top: 28px; }
         if (i) loop.append(el("down", {}, "↓"));
         loop.append(node);
       });
-      loop.append(el("back mono", {}, "↺ " + (center || "처음으로")));
+      loop.append(el("back mono", {}, "↺ " + (center || T.again)));
       slide.append(loop);
       return n + 1;
     },
@@ -996,13 +1008,13 @@ html:not(.is-page) .icon-cell .label { margin-top: 28px; }
         const tri = svg(24, 24, { width: 56, height: 56 });
         tri.append(path("M7 4l13 8-13 8z"));
         play.append(tri);
-        const hint = el("hint", {}, "누르면 새 창에서 재생 ↗");
+        const hint = el("hint", {}, T.playNew);
         inner.append(img, play, hint);
         const cover = external(watch, inner);
-        cover.setAttribute("aria-label", "영상 재생");
+        cover.setAttribute("aria-label", T.playVideo);
         frame.append(cover);
         const link = at(el("media-link rv", { left: x, top: y - 40, width: w }), 1);
-        link.append(external(watch, "유튜브에서 열기 ↗"));
+        link.append(external(watch, T.openYoutube));
         slide.append(frame, link);
       } else if (/^https?:/.test(src) && !VIDEO_FILE.test(src)) {
         // 다른 페이지 안에서 재생을 막는 곳(Threads, Instagram, X 등): 누르면 새 탭에서 연다.
@@ -1011,9 +1023,9 @@ html:not(.is-page) .icon-cell .label { margin-top: 28px; }
         play.append(tri);
         if (poster) { const img = document.createElement("img"); img.src = poster; img.alt = ""; img.onerror = () => img.remove(); inner.append(img); }
         else inner.append(el("site", {}, site));
-        inner.append(play, el("hint", {}, "누르면 새 창에서 재생 ↗"));
+        inner.append(play, el("hint", {}, T.playNew));
         const cover = external(src, inner);
-        cover.setAttribute("aria-label", site + "에서 영상 보기");
+        cover.setAttribute("aria-label", T.watchOn.replace("{site}", site));
         frame.append(cover);
         slide.append(frame);
       } else {
@@ -1033,10 +1045,10 @@ html:not(.is-page) .icon-cell .label { margin-top: 28px; }
   };
 
   // 출처: 글자, { label, url }, 또는 그 배열.
-  const addSource = (slide, source, title = "출처") => {
+  const addSource = (slide, source, title = T.source) => {
     const list = [].concat(source).filter(Boolean).map((s) => (typeof s === "string" ? { label: s } : s));
     if (!list.length) return;
-    const box = el("source" + (title === "출처" ? "" : " credit"));
+    const box = el("source" + (title === T.source ? "" : " credit"));
     const b = document.createElement("b");
     b.textContent = title;
     box.append(b);
@@ -1061,10 +1073,10 @@ html:not(.is-page) .icon-cell .label { margin-top: 28px; }
       head.firstChild.append(e);
     }
     if (scene.source) addSource(slide, scene.source);
-    if (scene.credit) addSource(slide, scene.credit, "아이콘");
+    if (scene.credit) addSource(slide, scene.credit, T.icons);
     if (noteNodes(scene).length) {
       const memo = document.createElement("details"), sum = document.createElement("summary");
-      memo.className = "memo only-page"; sum.textContent = "설명 보기";
+      memo.className = "memo only-page"; sum.textContent = T.notes;
       memo.append(sum, ...noteNodes(scene));
       slide.append(memo);
     }
@@ -1111,9 +1123,9 @@ html:not(.is-page) .icon-cell .label { margin-top: 28px; }
     touchText.scrollTop = 0;
     touchText.textContent = "";
     touchText.append(...noteNodes(scenes[cur]));
-    [].concat(scenes[cur].source || [], (scenes[cur].credit || []).map((c) => ({ ...c, kind: "아이콘" }))).forEach((src) => {
+    [].concat(scenes[cur].source || [], (scenes[cur].credit || []).map((c) => ({ ...c, kind: T.icons }))).forEach((src) => {
       const url = typeof src === "object" && src.url, a = document.createElement(url ? "a" : "p");
-      a.textContent = (src.kind || "출처") + ": " + (typeof src === "object" ? src.label : src) + (url ? " ↗" : "");
+      a.textContent = (src.kind || T.source) + ": " + (typeof src === "object" ? src.label : src) + (url ? " ↗" : "");
       if (url) { a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; }
       touchText.append(a);
     });
@@ -1311,15 +1323,16 @@ html:not(.is-page) .icon-cell .label { margin-top: 28px; }
 <!-- 발표 도구: 돋보기와 펜 -->
 <script>
 (() => {
+  const T = window.deckText;
   const $ = (id) => document.getElementById(id), NS = "http://www.w3.org/2000/svg";
   const root = document.documentElement, stage = $("stage"), tools = $("tools"), lens = $("lens"), view = lens.firstElementChild, pad = $("pad"), panel = tools.firstElementChild;
   const glyph = (d) => `<svg viewBox="0 0 256 256" aria-hidden="true"><path d="${d}"/></svg>`;
   $("t-lens").innerHTML = glyph("M229.66,218.34,179.6,168.28a88.21,88.21,0,1,0-11.32,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z");
   $("t-pen").innerHTML = glyph("M227.31,73.37,182.63,28.68a16,16,0,0,0-22.63,0L36.69,152A15.86,15.86,0,0,0,32,163.31V208a16,16,0,0,0,16,16H92.69A15.86,15.86,0,0,0,104,219.31L227.31,96a16,16,0,0,0,0-22.63ZM92.69,208H48V163.31l88-88L180.69,120ZM192,108.68,147.31,64l24-24L216,84.68Z");
-  const PENS = [["빨강", "#F0372B"], ["파랑", "#1F63FF"], ["형광펜", "#FFC400", "wide"]];
+  const PENS = [[T.red, "#F0372B"], [T.blue, "#1F63FF"], [T.marker, "#FFC400", "wide"]];
   const stroked = (d) => `<svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:2.2" aria-hidden="true"><path d="${d}"/></svg>`;
   panel.innerHTML = PENS.map(([n, c, w]) => `<button type="button" role="radio" aria-label="${n}" title="${n}" style="--c:${c}"><span class="dot ${w || ""}"></span></button>`).join("")
-    + `<span class="bar"></span><button type="button" id="p-undo" aria-label="한 획 지우기" title="한 획 지우기 (Z)">${stroked("M8 5L3 10l5 5M3 10h11a6 6 0 0 1 0 12h-3")}</button><button type="button" id="p-clear" aria-label="이 장 모두 지우기" title="이 장 모두 지우기 (X)">${stroked("M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6")}</button>`;
+    + `<span class="bar"></span><button type="button" id="p-undo" aria-label="${T.undo}" title="${T.undo} (Z)">${stroked("M8 5L3 10l5 5M3 10h11a6 6 0 0 1 0 12h-3")}</button><button type="button" id="p-clear" aria-label="${T.clear}" title="${T.clear} (X)">${stroked("M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6")}</button>`;
   const dots = [...panel.querySelectorAll('[role="radio"]')];
 
   let mode = "", pen = 0, zoom = 1.8, at = null, path = null, pts = [];

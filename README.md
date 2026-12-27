@@ -3,8 +3,9 @@
 <p align="center"><b>English</b> · <a href="README.ko.md">한국어</a></p>
 
 <p align="center">
+  <a href="https://handul7.github.io/Study-PPT/"><img alt="demo" src="https://img.shields.io/badge/demo-open-4c8a52?style=flat-square"></a>
   <a href="LICENSE"><img alt="Code: MIT" src="https://img.shields.io/badge/code-MIT-4c8a52?style=flat-square"></a>
-  <img alt="works with: Claude, ChatGPT Codex, Gemini" src="https://img.shields.io/badge/works_with-Claude_·_Codex_·_Gemini-31405f?style=flat-square">
+  <img alt="works with: Claude Code, Codex, Antigravity" src="https://img.shields.io/badge/works_with-Claude_Code_·_Codex_·_Antigravity-31405f?style=flat-square">
   <img alt="node: 18+" src="https://img.shields.io/badge/node-18+-31405f?style=flat-square">
   <img alt="packages: none" src="https://img.shields.io/badge/packages-none-31405f?style=flat-square">
 </p>
@@ -17,12 +18,12 @@ A skill for AI agents that turns a script or a topic into a slide deck for study
 
 | Item | Details |
 | --- | --- |
-| Address | None. The deck opens from your own computer |
+| Address | [Live demo](https://handul7.github.io/Study-PPT/): click through an example deck |
 | Made with | JavaScript, HTML and CSS |
 | Runs on | Claude Code, Codex and Antigravity (Gemini), with Node.js 18 or newer |
 | Access | Public |
 
-The skill's instructions and messages are in Korean. The agents read them without trouble, and you can ask for a deck in another language.
+The skill's instructions and messages are in Korean. Decks can be in Korean or English; ask for "in English". Other languages are not supported yet.
 
 ## What it does
 
@@ -48,7 +49,7 @@ git clone https://github.com/Handul7/Study-PPT.git ~/.agents/skills/study-ppt
 git clone https://github.com/Handul7/Study-PPT.git ~/.gemini/config/skills/study-ppt
 ```
 
-Using all three? Clone it once anywhere as `study-ppt` and run `scripts/sync-skills.sh` to link it to each of them.
+Using all three? Clone it once anywhere as `study-ppt` and run `scripts/sync-skills.sh` (macOS or Linux) to link it to each of them.
 
 Then open a new session and ask:
 
@@ -60,7 +61,7 @@ Use study-ppt to make a 10-minute deck about choosing an AI assistant.
 
 ```sh
 cd study-ppt
-node templates/html-deck/build.mjs templates/html-deck/scenes.example.json deck.html
+node templates/html-deck/build.mjs templates/html-deck/scenes.example.en.json deck.html
 ```
 
 ## Keys while presenting
@@ -87,6 +88,7 @@ All in Korean.
 | [Script examples](references/script-examples.md) | A full script and the slides it becomes |
 | [Diagrams and icons](references/diagrams.md) | Fields and limits of each diagram |
 | [Scene list](references/scene-list.md) | The format of `scenes.json` |
+| [Feedback](references/lessons-learned.md) | Where to keep your own preferences |
 | [Design rules](references/design-rules.md) | Colors, type and adding a diagram |
 
 ## Folders
@@ -95,7 +97,9 @@ All in Korean.
 | --- | --- |
 | `references/` | Rules the agent reads |
 | `templates/html-deck/` | The deck template and the build script |
-| `scripts/` | Linking the skill to each agent |
+| `scripts/` | Linking the skill to each agent, and rebuilding the demo |
+| `tests/` | Checks for the build |
+| `docs/` | The live demo and the pictures on this page |
 
 ## Thanks
 

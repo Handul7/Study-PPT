@@ -4,7 +4,7 @@
 //   경로는 명령을 실행한 폴더 기준이다. 생략하면 ./scenes.json -> ./deck.html
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
-import { fetchIcon } from "./brand-icon.mjs";
+import { fetchIcon, USER_BRANDS } from "./brand-icon.mjs";
 
 const here = (file) => new URL(file, import.meta.url);
 const input = resolve(process.argv[2] || "scenes.json");
@@ -26,7 +26,7 @@ const asset = (path) => here("./assets/" + path);
 // 서비스 목록에는 이름과 공식 주소만 있다. 로고는 덱에 필요한 것만 받아 scenes.json 옆 icons 폴더에 둔다.
 const iconDir = resolve(dirname(input), "icons");
 const readBrands = (file) => (existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {});
-const BRANDS = { ...readBrands(asset("brands/brands.json")), ...readBrands(resolve(iconDir, "brands.json")) };
+const BRANDS = { ...readBrands(asset("brands/brands.json")), ...readBrands(USER_BRANDS), ...readBrands(resolve(iconDir, "brands.json")) };
 const EMOJI = readdirSync(asset("emoji/")).filter((f) => f.endsWith(".png")).map((f) => f.slice(0, -4));
 const IMAGE = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", svg: "image/svg+xml" };
 const extOf = (f) => String(f).split(".").pop().toLowerCase();
@@ -43,8 +43,11 @@ const VIDEO_FILE = /\.(mp4|webm|mov|m4v)(\?.*)?$/i;
 const isUrl = (v) => /^https?:\/\/\S+$/.test(String(v ?? ""));
 const YOUTUBE = /(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))[\w-]{11}/;
 
-// 글자 수는 공백과 문장부호를 포함해 센다.
-const len = (t) => [...String(t ?? "")].length;
+// 화면 문구와 글자 수 기준의 언어. 기본은 한국어다.
+const LANGS = ["ko", "en"];
+const lang = (!Array.isArray(raw) && raw.lang) || "ko";
+// 글자 수는 공백과 문장부호를 포함해 센다. 영어 덱에서는 폭이 좁은 로마자를 0.6자로 센다.
+const len = (t) => (lang === "ko" ? [...String(t ?? "")].length : Math.ceil([...String(t ?? "")].reduce((n, c) => n + (c.codePointAt(0) < 0x1100 ? 0.6 : 1), 0) - 1e-9));
 const arr = (v) => (Array.isArray(v) ? v : []);
 const list = (v, min, max) => Array.isArray(v) && v.length >= min && v.length <= max;
 // 항목은 글자만 쓰거나 { text, icon } 으로 쓴다.
@@ -133,6 +136,7 @@ const rules = {
     d.src && !isUrl(d.src) && !VIDEO_FILE.test(d.src) && "src는 영상 주소(https://...)이거나 .mp4 .webm .mov .m4v 파일이어야 함",
     d.start !== undefined && !(typeof d.start === "number" || /^\d+(:\d{1,2}){0,2}$/.test(String(d.start))) && 'start는 초(90) 또는 "1:30" 형식',
     tooLong("caption", [d.caption], 30),
+    d.poster !== undefined && !isUrl(d.poster) && !(typeof d.poster === "string" && IMAGE[extOf(d.poster)]) && `poster는 그림 주소(https://...)이거나 ${Object.keys(IMAGE).join(", ")} 파일이어야 함`,
   ),
 };
 const FIELDS = ["headline", "diagram", "data", "note", "seconds", "theme", "source", "emoji", "time", "optional"];
@@ -156,7 +160,7 @@ scenes.forEach((s) => { if (s?.theme) s.theme = themeOf(s.theme); });
 const ITEM_KEYS = ["columns", "nodes", "lines", "items", "pill"];
 const itemsOf = (d) => !d || typeof d !== "object" ? [] : [...ITEM_KEYS.flatMap((k) => (Array.isArray(d[k]) ? d[k] : k === "pill" && d[k] ? [d[k]] : [])), ...["left", "right"].flatMap((k) => arr(d[k]?.lines))]
   .map((v) => (v && typeof v === "object" ? { ...v, text: String(v.text ?? v.label ?? "") } : { text: String(v ?? "") }));
-const FAKE_LINK = /(영상|링크|원문|데모)\s*(보기|열기|재생)|눌러|클릭/;
+const FAKE_LINK = /(영상|링크|원문|데모)\s*(보기|열기|재생)|눌러|클릭|(watch|play|open)\s+(the\s+)?(video|demo|link)|click here/i;
 // 글자에 서비스 이름이 있으면 그 앱 아이콘 이름을 돌려준다. 긴 이름을 먼저 본다("Claude Duet"이 "Claude"보다 먼저).
 const ALIASES = Object.entries(BRANDS).flatMap(([name, b]) => arr(b.aka).map((aka) => [aka, name])).sort((a, b) => b[0].length - a[0].length);
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -186,6 +190,7 @@ const iconStyle = (!Array.isArray(raw) && raw.icons) || "3d";
 const problems = [];
 if (!["3d", "line"].includes(iconStyle)) problems.push('icons는 "3d" 또는 "line"이어야 합니다.');
 const warnings = [];
+if (!LANGS.includes(lang)) problems.push(`lang "${lang}"은(는) 없습니다. 가능한 값: ${LANGS.join(", ")}`);
 if (!THEMES.includes(deckTheme)) problems.push(`theme "${deckTheme}"은(는) 없습니다. 가능한 값: ${THEMES.join(", ")}`);
 scenes.forEach((s, i) => {
   const where = `장면 ${i + 1}`;
@@ -211,6 +216,9 @@ scenes.forEach((s, i) => {
     warnings.push(`${where}: 주소가 메모에만 있어 화면에서 누를 수 없습니다. 항목에 url로 넣으세요.`);
   // 영상 파일은 덱에 넣지 않고 deck.html 옆에 둔다. 없으면 알려준다.
   const src = s.diagram === "video" && s.data?.src;
+  const poster = s.diagram === "video" && s.data?.poster;
+  if (poster && !isUrl(poster) && !existsSync(resolve(dirname(output), poster)))
+    warnings.push(`${where}: 표지 그림 ${poster} 이(가) deck.html 기준 경로에 없습니다. 발표 전에 그 자리에 두세요.`);
   if (src && !/^https?:/.test(src) && !existsSync(resolve(dirname(output), src)))
     warnings.push(`${where}: 영상 파일 ${src} 이(가) deck.html 기준 경로에 없습니다. 발표 전에 그 자리에 두세요.`);
 });
@@ -219,8 +227,11 @@ if (emojiCount > Math.max(3, Math.ceil(scenes.length / 3))) warnings.push(`이�
 if (problems.length) fail("장면 목록에 문제가 있습니다.\n- " + problems.join("\n- "));
 
 const weights = { Medium: 500, Bold: 700, ExtraBold: 800 };
+// 평소에는 자주 쓰는 글자만 담은 가벼운 글꼴을 넣고, 거기에 없는 드문 한글이 있으면 전체 글꼴을 넣는다.
+const common = new Set(readFileSync(here("./fonts/subset-chars.txt"), "utf8"));
+const rare = [...new Set(JSON.stringify(raw).match(/[\u00a1-\u33ff\uac00-\ud7a3]/g) || [])].filter((c) => !common.has(c));
 const fontCss = Object.entries(weights).map(([name, weight]) => {
-  const b64 = readFileSync(here(`./fonts/Pretendard-${name}.woff2`)).toString("base64");
+  const b64 = readFileSync(here(`./fonts/Pretendard-${name}${rare.length ? "" : ".subset"}.woff2`)).toString("base64");
   return `@font-face{font-family:"Pretendard";font-weight:${weight};font-display:block;src:url(data:font/woff2;base64,${b64}) format("woff2");}`;
 }).join("\n");
 
@@ -229,7 +240,7 @@ const escapeHtml = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const resolved = scenes.map((s, i) => ({ ...s, theme: s.theme || (s.diagram === "title" ? "night" : deckTheme), data: ["checklist", "card", "compare", "flow", "cycle", "pair"].includes(s.diagram) ? autoIcons(s.data || {}, `장면 ${i + 1}`) : s.data }));
 // 쓰인 앱 아이콘과 이모지만 덱에 넣는다. 가져온 아이콘은 처음 나온 장면에 출처 링크를 단다.
 const dataUri = (path, ext) => `data:${IMAGE[ext]};base64,${readFileSync(path).toString("base64")}`;
-const used = { icons: {}, emoji: {}, world: scenes.some((s) => s.diagram === "title") ? dataUri(asset("world.webp"), "webp") : "" };
+const used = { lang, icons: {}, emoji: {}, world: scenes.some((s) => s.diagram === "title") ? dataUri(asset("world.webp"), "webp") : "" };
 const iconNames = (v) => {
   if (Array.isArray(v)) return v.flatMap(iconNames);
   if (!v || typeof v !== "object") return [];
@@ -290,10 +301,11 @@ const title = (!Array.isArray(raw) && raw.title) || scenes[0].headline;
 const scenesJson = JSON.stringify(resolved).replace(/</g, "\\u003c");
 
 const html = template
+  .replace('<html lang="ko">', `<html lang="${lang}">`)
   .replace("__TITLE__", () => escapeHtml(title))
   .replace("/*__FONTS__*/", () => fontCss)
   .replace("/*__SCENES__*/[]", () => scenesJson)
-  .replace('/*__ASSETS__*/{"icons":{},"emoji":{},"world":""}', () => JSON.stringify(used))
+  .replace('/*__ASSETS__*/{"icons":{},"emoji":{},"world":"","lang":"ko"}', () => JSON.stringify(used))
   .replace("<!--__LICENSES__-->", () => licenses);
 
 writeFileSync(output, html);
