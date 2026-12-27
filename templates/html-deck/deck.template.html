@@ -1,0 +1,1458 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<style>
+/*__FONTS__*/
+
+:root {
+  /* 디자인 토큰. 기본 테마(paper)의 값이다. 다른 테마는 아래 .theme-* 에서 덮어쓴다. */
+  --paper: #F8F5EF; --card: #FFFEFB; --ink: #3A4468; --muted: #7D84A0; --grid-line: #E2DDD2;
+  --teal: #D3EAE5; --teal-d: #6FB0A9; --gold: #FAEBC3; --gold-d: #E6C274; --coral: #FBDCD1; --coral-d: #EFA58F; --blue: #DCE5F7; --blue-d: #9DB0DC;
+  --radius: 5px; --reveal: 0.36s;
+  --cast: drop-shadow(0 2px 0 rgba(42, 52, 84, 0.13)) drop-shadow(0 14px 16px rgba(42, 52, 84, 0.13));
+  --line: 2px;
+  --shadow: 0 14px 30px rgba(72, 80, 120, 0.14);
+  --sans: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+/* ---- 배경 테마. 덱 전체(theme) 또는 장면마다(scene.theme) 고른다. ---- */
+.theme-mint { --paper: #F0F7F4; }
+.theme-peach { --paper: #FCF3EE; }
+.theme-sky { --paper: #F1F5FC; }
+.theme-night { --paper: #333F70; --card: #26315C; --ink: #FFF3DC; --muted: #BCC5E2; --grid-line: #55639A; --cast: drop-shadow(0 2px 0 rgba(0,0,0,.3)) drop-shadow(0 16px 18px rgba(0,0,0,.3)); }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #1a1a1c; overflow: hidden; }
+/* 1920px 무대가 body 밖으로 새면 휴대폰이 화면을 축소해 버린다. body에서 잘라 낸다. */
+body { position: relative; }
+
+/* 1920x1080 고정 무대를 창 크기에 맞춰 확대·축소한다. */
+#stage {
+  position: absolute; left: 50%; top: 50%;
+  width: 1920px; height: 1080px;
+  transform-origin: 0 0;
+  font-family: var(--sans); color: var(--ink);
+  word-break: keep-all; line-height: 1.25;
+  cursor: pointer;
+}
+.slide {
+  position: absolute; inset: 0; display: none; isolation: isolate;
+  color: var(--ink);
+}
+/* 배경은 무대 밖까지 넓게 깔아 창 비율이 달라도 검은 여백이 남지 않는다. */
+.slide::before { content: ""; position: absolute; inset: -1920px; z-index: -1; }
+.slide::before, .is-page .slide {
+  background-color: var(--paper);
+}
+/* 배경: 종이 결과 접었다 편 자국 */
+.slide::before, .is-page .slide {
+  background-position: center;
+  background-size: 260px 260px, 100% 100%, 100% 100%, 100% 100%;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .27 0 0 0 0 .2 0 0 0 .5 -.17'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)' opacity='.12'/%3E%3C/svg%3E"),
+    linear-gradient(107deg, transparent 55.95%, rgba(255,255,255,.85) 56%, rgba(255,255,255,.38) 56.08%, transparent 64%),
+    linear-gradient(287deg, transparent 43.98%, rgba(96,88,130,.032) 44%, transparent 54%),
+    linear-gradient(163deg, transparent 53.95%, rgba(96,88,130,.036) 54%, transparent 62%);
+}
+.slide.theme-night::before, .is-page .slide.theme-night {
+  background-position: 90px 330px, 250px 210px, center, center;
+  background-size: 1130px 790px, 890px 970px, 100% 100%, 100% 100%;
+  background-image:
+    radial-gradient(circle at 18% 22%, rgba(255,243,196,.6) 0 1.6px, transparent 2.2px), radial-gradient(circle at 71% 64%, rgba(255,255,255,.3) 0 1.2px, transparent 1.8px),
+    linear-gradient(107deg, transparent 55.95%, rgba(255,255,255,.05) 56%, transparent 64%),
+    radial-gradient(circle at 57% 50%, #46548C, transparent 26%);
+}
+.slide.current { display: block; }
+
+/* 등장: 종이가 톡 놓인다 */
+.rv { opacity: 0; translate: 0 10px; }
+.card.rv, .pill.rv, .tag.rv, .badge.rv { translate: 0 -24px; rotate: -1.6deg; }
+.rv.on { animation: land var(--reveal) cubic-bezier(.2, .9, .3, 1.15) forwards; }
+@keyframes land { 60% { opacity: 1; } to { opacity: 1; translate: 0 0; rotate: 0deg; } }
+/* 등장이 끝난 요소에서는 움직임을 완전히 걷어낸다. */
+.rv.shown { opacity: 1; translate: none; rotate: none; animation: none; }
+@media (prefers-reduced-motion: reduce) { .rv, .card.rv { translate: none; rotate: none; } }
+
+/* 선과 막대는 .on이 붙으면 그려진다. */
+.grow { width: 0; transition: width 0.45s ease-out; }
+.grow.on { width: var(--w); }
+.draw { stroke-dasharray: var(--len); stroke-dashoffset: var(--len); transition: stroke-dashoffset 0.4s ease-out; }
+.draw.on { stroke-dashoffset: 0; }
+.fade { opacity: 0; transition: opacity 0.15s 0.3s; }
+.fade.on { opacity: 1; }
+/* 건너뛰어 들어온 화면과 인쇄에서는 움직임 없이 최종 모습을 바로 그린다. */
+.instant .rv, .instant .grow, .instant .draw, .instant .fade,
+.printing .grow, .printing .draw, .printing .fade { transition: none; }
+
+.headline {
+  position: absolute; top: 218px; left: 0; width: 1920px;
+  text-align: center; font-size: 72px; font-weight: 800;
+  letter-spacing: -0.02em; white-space: nowrap; line-height: 1.2;
+}
+.card {
+  position: absolute; background: var(--card);
+  border: var(--line) solid var(--ink); border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.card.invert { background: var(--ink); color: var(--paper); }
+.card.invert svg { stroke: var(--paper); }
+.mono { font-family: var(--mono); color: var(--muted); font-weight: 500; }
+.center { display: flex; align-items: center; justify-content: center; text-align: center; }
+/* 글자가 상자보다 길면 글자 크기를 조금 줄인다(최대 28%). */
+.fit { overflow: hidden; }
+.badge {
+  position: absolute; width: 60px; height: 60px; border-radius: 30px;
+  background: var(--ink); color: var(--paper); border: var(--line) solid var(--paper);
+  font-size: 34px; font-weight: 800;
+}
+.tag {
+  position: absolute; padding: 10px 26px; border-radius: 10px; white-space: nowrap;
+  background: var(--ink); color: var(--paper); font-size: 32px; font-weight: 700;
+}
+.box {
+  position: absolute; width: 48px; height: 48px;
+  border: var(--line) solid var(--ink); border-radius: 8px; background: var(--card);
+}
+svg { position: absolute; overflow: visible; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+svg.ic, .card.invert svg.ic { position: static; flex: none; fill: currentColor; stroke: none; }
+svg.ic .tone { opacity: 0.2; }
+/* 실제 앱 아이콘: 로고의 색과 모양은 그대로 두고 모서리와 테두리만 통일한다. */
+.app { flex: none; display: block; position: relative; border-radius: 23%; border: 1px solid rgba(128, 128, 128, 0.4); object-fit: cover; }
+.app.letter { display: flex; align-items: center; justify-content: center; background: var(--ink); color: var(--paper); font-family: var(--sans); font-weight: 800; line-height: 1; }
+.card.invert .app.letter { background: var(--paper); color: var(--ink); }
+/* 입체 아이콘. 나타날 때 톡 튀어나오고, 제목의 아이콘은 천천히 떠 있다. */
+.solid { flex: none; display: block; object-fit: contain; filter: drop-shadow(0 2px 3px rgba(15, 15, 16, 0.28)); }
+.rv.on .app, .rv.on .solid { animation: pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) backwards; animation-delay: inherit; }
+.title-icons.rv.on > * { animation: pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) backwards, float 4s ease-in-out 0.6s infinite; animation-delay: calc(var(--i, 0) * 0.09s), calc(0.7s + var(--i, 0) * 0.35s); }
+.instant .rv.on .app, .instant .rv.on .solid { animation: none; }
+.printing .rv.on .app, .printing .rv.on .solid { animation: none !important; }
+@keyframes pop { from { transform: scale(0.55); } }
+@keyframes float { 50% { transform: translateY(-8px); } }
+.emoji { width: 1.25em; height: 1.25em; margin-left: 0.26em; vertical-align: -0.24em; }
+.dash {
+  position: absolute; height: 2px;
+  background-image: linear-gradient(90deg, var(--muted) 50%, transparent 50%);
+  background-size: 14px 2px; opacity: 0.9;
+}
+.arrow { position: absolute; height: 2px; background: var(--ink); }
+.arrow::after {
+  content: ""; position: absolute; right: 0; top: -7px; width: 14px; height: 14px;
+  border-top: var(--line) solid var(--ink); border-right: var(--line) solid var(--ink);
+  transform: rotate(45deg); opacity: 0; transition: opacity 0.1s 0.3s;
+}
+.arrow.on::after { opacity: 1; }
+.instant .arrow::after, .printing .arrow::after { transition: none; }
+
+/* 제목 슬라이드 */
+.slide.is-title .headline { top: 500px; font-size: 88px; }
+.title-icons { position: absolute; left: 0; width: 1920px; top: 340px; height: 124px; display: flex; justify-content: center; align-items: center; gap: 30px; }
+.sub { position: absolute; top: 660px; left: 0; width: 1920px; text-align: center; font-size: 38px; font-weight: 500; color: var(--muted); }
+
+/* 비교표 */
+.col-head { height: 96px; border-bottom: var(--line) solid var(--ink); font-size: 38px; font-weight: 700; padding: 0 12px; gap: 10px; }
+.cell-text { position: absolute; font-size: 34px; font-weight: 700; }
+.row-label { position: absolute; height: 60px; display: flex; align-items: center; justify-content: flex-end; gap: 16px; }
+.row-label .mono { font-size: 22px; }
+.row-label .txt { font-size: 38px; font-weight: 700; white-space: nowrap; }
+
+/* 흐름도, 순환도 */
+.node { font-weight: 700; padding: 0 20px; flex-direction: column; gap: 10px; }
+.node:has(> .app) { gap: 20px; }
+.node.row { flex-direction: row; gap: 14px; }
+.node .mono { position: absolute; top: 12px; left: 18px; font-size: 20px; }
+
+/* 창 모양 카드 */
+.win-head { height: 64px; border-bottom: var(--line) solid var(--ink); display: flex; align-items: center; gap: 10px; padding: 0 22px; }
+.win-head i { width: 14px; height: 14px; border-radius: 7px; border: var(--line) solid var(--ink); }
+.win-head .app { margin-left: 10px; }
+.win-head .mono { margin-left: 10px; font-size: 23px; color: var(--ink); }
+.win-body { padding: 34px 40px; display: flex; flex-direction: column; gap: 22px; }
+.win-line.with-icon { display: flex; align-items: center; gap: 18px; }
+.win-line { font-family: var(--mono); font-size: 30px; line-height: 38px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bars { display: flex; gap: 14px; }
+.bars b { height: 12px; border-radius: 6px; background: var(--ink); }
+.pill {
+  position: absolute; padding: 14px 30px; border-radius: 40px; white-space: nowrap;
+  background: var(--card); border: var(--line) solid var(--ink); font-size: 32px; font-weight: 700;
+}
+.pill a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+
+/* 체크리스트 */
+.check-row { position: absolute; left: 70px; right: 60px; height: 64px; display: flex; align-items: center; gap: 28px; font-size: 46px; font-weight: 700; }
+.check-row .box { position: relative; flex: none; }
+.check-row .txt { flex: 1; min-width: 0; white-space: nowrap; }
+.rule { position: absolute; left: 0; right: 0; height: 2px; background: var(--grid-line); }
+
+/* 진행바 */
+.p-label { font-size: 32px; font-weight: 700; padding: 0 28px; justify-content: flex-start; white-space: nowrap; }
+.track { position: absolute; height: 24px; border: var(--line) solid var(--ink); border-radius: 12px; background: var(--card); overflow: hidden; }
+.fill { height: 100%; background: var(--ink); }
+.pct { position: absolute; font-size: 28px; color: var(--ink); }
+.loop-label { position: absolute; width: 200px; text-align: center; font-size: 30px; font-weight: 700; }
+
+/* 카드 쌍 */
+.pair-icon { margin: 38px 44px -18px; display: block; }
+.pair-title { font-size: 44px; font-weight: 700; padding: 40px 44px 0; white-space: nowrap; }
+.pair-lines { padding: 22px 44px 0; font-size: 32px; font-weight: 500; display: flex; flex-direction: column; gap: 14px; }
+.pair-lines .with-icon { display: flex; align-items: center; gap: 16px; }
+.pair-lines div:not(.with-icon)::before { content: "– "; opacity: 0.5; }
+
+/* 아이콘 격자 */
+.icon-cell { position: absolute; width: 300px; text-align: center; display: flex; flex-direction: column; align-items: center; }
+.icon-cell .label { margin-top: 18px; width: 300px; font-size: 34px; font-weight: 700; white-space: nowrap; }
+
+/* 영상 */
+.media { position: absolute; background: #000; border: var(--line) solid var(--ink); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); cursor: default; }
+.media iframe, .media video { display: block; width: 100%; height: 100%; border: 0; background: #000; object-fit: contain; }
+.media a { position: absolute; inset: 0; display: block; color: #fff; text-decoration: none; cursor: pointer; }
+.media img { width: 100%; height: 100%; object-fit: cover; opacity: 0.82; }
+.media .play { position: absolute; left: 50%; top: 50%; width: 132px; height: 132px; margin: -66px 0 0 -66px; border-radius: 66px; background: rgba(15, 15, 16, 0.86); border: 3px solid #fff; }
+.media .play svg { left: 34px; top: 36px; width: 56px; height: 56px; fill: #fff; stroke: #fff; }
+.media .hint { position: absolute; left: 0; right: 0; bottom: 26px; text-align: center; font-family: var(--mono); font-size: 24px; color: #fff; text-shadow: 0 2px 8px #000; }
+
+.media .hint { padding: 0 24px; }
+.media .site { position: absolute; left: 0; right: 0; top: 96px; text-align: center; font-size: 46px; font-weight: 800; color: #fff; }
+.is-page .media .site { top: 10%; font-size: 20px; }
+.media-link { position: absolute; font-family: var(--mono); font-size: 24px; text-align: right; }
+.media-link a, a.item-link { color: inherit; text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: var(--muted); text-underline-offset: 0.2em; cursor: pointer; }
+.media-link a:hover, a.item-link:hover { text-decoration-color: currentColor; }
+.only-page { display: none; }
+.is-idle:not(.is-page) * { cursor: none !important; }
+
+/* 출처: 누르면 새 탭에서 열린다. */
+.source {
+  position: absolute; left: calc(48px + var(--ix, 0px)); bottom: calc(30px + var(--iy, 0px)); max-width: 1380px;
+  display: flex; gap: 12px; align-items: baseline; white-space: nowrap; overflow: hidden;
+  font-family: var(--mono); font-size: 24px; color: var(--muted); cursor: default;
+}
+.source:not(.credit):has(+ .credit) { bottom: calc(66px + var(--iy, 0px)); }
+.source b { font-weight: 700; }
+.source span + span::before, .source a + a::before, .source span + a::before, .source a + span::before { content: "·"; margin-right: 12px; color: var(--muted); }
+.source a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--muted); text-underline-offset: 4px; cursor: pointer; }
+.source a:hover { text-decoration-color: var(--ink); }
+
+#page { position: absolute; right: calc(40px + var(--ix, 0px)); bottom: calc(30px + var(--iy, 0px)); font-family: var(--mono); font-size: 20px; color: var(--muted); }
+#note {
+  position: absolute; left: calc(40px + var(--ix, 0px)); bottom: calc(76px + var(--iy, 0px)); max-width: 1500px; display: none;
+  padding: 14px 24px; border-radius: 10px; background: var(--ink); color: var(--paper);
+  font-size: 26px; font-weight: 500; line-height: 1.5; max-height: 600px; overflow-y: auto; cursor: default;
+}
+#note.open { display: block; }
+#note p { margin: 0 0 6px; }
+#note a { color: inherit; text-underline-offset: 4px; cursor: pointer; }
+.plan { font-weight: 800; }
+
+/* 휴대폰·태블릿(터치): 세로로 들면 위에 슬라이드, 아래에 메모·출처·버튼이 나온다. 컴퓨터에서는 숨긴다. */
+#stage { touch-action: manipulation; }
+#touch, #unrotate { display: none; }
+.is-touch.is-portrait:not(.is-rotated) #touch { display: flex; }
+#touch {
+  position: absolute; left: 0; right: 0; bottom: 0; flex-direction: column;
+  background: #1a1a1c; color: #f1f1ee; font: 16px/1.6 var(--sans); word-break: keep-all;
+}
+#touch-text { flex: 1; min-height: 0; overflow-y: auto; padding: 18px 20px; }
+#touch-text p { margin: 0 0 14px; }
+#touch-text a { display: block; padding: 10px 0; color: #b9cdf5; text-underline-offset: 3px; }
+#touch-bar { display: flex; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid #38383d; }
+#touch button, #unrotate {
+  min-height: 48px; padding: 0 16px; border: 1px solid #55555c; border-radius: 10px;
+  background: #28282c; color: #f1f1ee; font: 600 16px var(--sans); touch-action: manipulation;
+}
+#touch button { flex: 1; }
+#touch #t-next { flex: 1.6; background: #f1f1ee; color: #161616; }
+.is-touch.is-portrait.is-rotated #unrotate { display: block; position: absolute; left: 12px; bottom: 12px; opacity: 0.75; }
+
+/* ---- 좁은 세로 화면: 같은 디자인을 스크롤하는 페이지로 다시 배치한다. ----
+   무대용 좌표가 요소에 직접 적혀 있어 !important로 덮어쓴다. 인쇄에는 적용하지 않는다. */
+#present { display: none; }
+@media screen {
+  html.is-page, .is-page body { height: auto; min-height: 100%; overflow: visible; background: var(--page-bg, #FDFDFD); }
+  .is-page body { overflow-x: clip; }
+  .is-page #stage { position: static; width: auto; height: auto; transform: none !important; cursor: auto; line-height: 1.45; touch-action: auto; }
+  .is-page #page, .is-page #note { display: none; }
+  .is-page #present {
+    display: block; position: fixed; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 5;
+    min-height: 44px; padding: 0 18px; border: 2px solid #FDFDFD; border-radius: 22px;
+    background: #0F0F10; color: #FDFDFD; font: 700 15px var(--sans); cursor: pointer;
+  }
+  .is-page .slide {
+    position: relative; inset: auto; display: flex; flex-direction: column; gap: 20px;
+    padding: 60px max(20px, calc(50% - 300px)) 52px;
+  }
+  .is-page .slide::before { display: none; }
+  .is-page .slide::after { content: attr(data-n); position: absolute; left: 20px; top: 22px; font: 500 13px var(--mono); color: var(--muted); }
+  .is-page .slide:last-of-type { padding-bottom: 96px; }
+  .is-page .slide > * {
+    position: relative !important; left: auto !important; top: auto !important; right: auto !important; bottom: auto !important;
+    width: auto !important; height: auto !important; max-width: none; order: 2;
+  }
+  .is-page .slide > .headline { order: 0; margin-bottom: 8px; font-size: clamp(28px, 7.8vw, 44px) !important; white-space: normal; text-wrap: balance; }
+  .is-page .fit { overflow: visible; }
+  .is-page .slide span, .is-page .item-link { min-width: 0; overflow-wrap: anywhere; }
+  .is-page .slide > .sub { font-size: 17px !important; line-height: 1.5; }
+  .is-page .card { box-shadow: 0 8px 20px rgba(15, 15, 16, 0.07); }
+
+  .is-page .slide.is-title { min-height: 78vh; min-height: 78svh; justify-content: center; }
+  .is-page .title-icons { order: -1; flex-wrap: wrap; gap: 12px; }
+  .is-page .title-icons > * { width: 52px !important; height: 52px !important; font-size: 27px !important; }
+
+  .is-page .d-flow { gap: 10px; }
+  .is-page .slide > .node { flex-direction: row; justify-content: flex-start; gap: 14px; min-height: 72px; padding: 12px 18px !important; font-size: 19px !important; text-align: left; }
+  .is-page .node .mono { position: static; font-size: 13px; }
+  .is-page .node > .app, .is-page .node > :is(svg.ic, .solid) { width: 42px !important; height: 42px !important; font-size: 22px !important; }
+  .is-page .node > :is(svg.ic, .solid) { width: 38px !important; height: 38px !important; margin: 0 2px; }
+  .is-page .slide > .arrow { align-self: center; width: 2px !important; height: 26px !important; }
+  .is-page .slide > .arrow::after { right: -6px; top: auto; bottom: 1px; width: 11px; height: 11px; transform: rotate(135deg); }
+  .is-page .d-flow > .sub { margin-top: 12px; }
+
+  .is-page .win-head { height: 46px; padding: 0 16px; gap: 7px; }
+  .is-page .win-head i { flex: none; width: 10px; height: 10px; }
+  .is-page .win-head .app { width: 24px !important; height: 24px !important; margin-left: 4px; }
+  .is-page .win-head .mono { font-size: 14px; }
+  .is-page .win-body { padding: 20px 18px; gap: 14px; }
+  .is-page .win-line { font-size: 16px !important; line-height: 1.5; white-space: normal; overflow-wrap: anywhere; }
+  .is-page .win-line.with-icon { gap: 12px; }
+  .is-page .with-icon > .app, .is-page .with-icon > :is(svg.ic, .solid) { width: 26px !important; height: 26px !important; font-size: 14px !important; }
+  .is-page .pill { align-self: flex-end; margin-top: -40px; padding: 8px 18px; font-size: 16px; }
+
+  .is-page .d-checklist > .card { padding: 14px 0 6px; }
+  .is-page .check-row { position: static; height: auto; min-height: 58px; padding: 10px 18px; gap: 14px; font-size: 18px; }
+  .is-page .check-row .txt { font-size: inherit !important; white-space: normal; }
+  .is-page .check-row > .app, .is-page .check-row > :is(svg.ic, .solid) { width: 34px !important; height: 34px !important; font-size: 18px !important; }
+  .is-page .rule { position: static; height: 1px; }
+  .is-page .slide > .tag { order: 1; z-index: 1; align-self: flex-start; margin: 0 0 -34px 16px; padding: 5px 14px; border-radius: 8px; font-size: 15px; }
+  .is-page .check-row .box, .is-page .cmp .box { position: relative; left: auto !important; top: auto !important; flex: none; width: 30px; height: 30px; border-radius: 7px; }
+  .is-page .check-row .box svg, .is-page .cmp .box svg { left: 4px !important; top: 4px !important; width: 18px !important; height: 18px !important; }
+
+  .is-page .d-progress { display: grid; grid-template-columns: 1fr auto; gap: 12px 14px; align-items: center; }
+  .is-page .d-progress > * { grid-column: 1 / -1; }
+  .is-page .d-progress > .p-label { justify-content: flex-start; margin-top: 10px; padding: 12px 16px; font-size: 17px !important; white-space: normal; }
+  .is-page .d-progress > .track { grid-column: 1; height: 18px !important; }
+  .is-page .d-progress > .pct { grid-column: 2; font-size: 16px; }
+  .is-page .d-progress > svg { justify-self: center; width: 52px !important; height: 52px !important; margin-top: 12px; }
+  .is-page .loop-label { font-size: 17px; }
+
+  .is-page .d-pair > .card { padding: 20px; }
+  .is-page .d-pair > .card > div:empty { display: none; }
+  .is-page .pair-icon { margin: 0 0 10px; width: 40px !important; height: 40px !important; }
+  .is-page .pair-title { padding: 0; font-size: 22px !important; white-space: normal; }
+  .is-page .pair-lines { padding: 10px 0 0; gap: 8px; font-size: 17px; }
+  .is-page .pair-lines .with-icon { gap: 10px; }
+  .is-page .slide > .badge { align-self: flex-end; z-index: 1; width: 42px !important; height: 42px !important; margin: -41px 14px 0 0; font-size: 22px; }
+
+  .is-page .d-icons { display: grid; grid-template-columns: repeat(var(--cols, 2), 1fr); gap: 28px 12px; }
+  .is-page .d-icons > :not(.icon-cell) { grid-column: 1 / -1; }
+  .is-page .icon-cell > .app, .is-page .icon-cell > :is(svg.ic, .solid) { width: 64px !important; height: 64px !important; font-size: 33px !important; }
+  .is-page .icon-cell .label { width: auto; margin-top: 10px; font-size: 16px !important; white-space: normal; }
+
+  .is-page .slide > .media { width: 100% !important; aspect-ratio: 16 / 9; }
+  .is-page .media .play { width: 72px; height: 72px; margin: -36px 0 0 -36px; border-width: 2px; }
+  .is-page .media .play svg { left: 18px; top: 19px; width: 32px !important; height: 32px !important; }
+  .is-page .media .hint { bottom: 12px; font-size: 14px; }
+  .is-page .slide > .media-link { font-size: 15px; margin-top: -10px; }
+  .is-page .media-link a { display: inline-block; padding: 10px 0; }
+
+  .is-page .d-compare > .card, .is-page .d-compare > .row-label, .is-page .d-compare > .dash, .is-page .d-compare > .badge,
+  .is-page .d-cycle > .node, .is-page .d-cycle > svg, .is-page .d-cycle > .center { display: none; }
+  .is-page .only-page { display: block; }
+  .is-page .cmp { border: var(--line) solid var(--ink); border-radius: var(--radius); background: var(--card); overflow: hidden; }
+  .cmp table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  .cmp th, .cmp td { padding: 12px 4px; text-align: center; vertical-align: middle; font-size: 15px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+  .cmp thead > tr > * { border-bottom: var(--line) solid var(--ink); font-size: clamp(11px, 3.4vw, 14px); }
+  .cmp thead .app, .cmp thead svg.ic, .cmp thead .solid { display: block; margin: 0 auto 6px; }
+  .cmp tbody tr + tr > * { border-top: 1px solid var(--grid-line); }
+  .cmp tbody th, .cmp thead td { width: 27%; padding-left: 14px; text-align: left; }
+  .cmp .box { display: inline-block; vertical-align: middle; }
+  .is-page .loop-list { display: flex; flex-direction: column; align-items: stretch; gap: 10px; }
+  .loop-list .node { position: relative; display: flex; flex-direction: row; align-items: center; gap: 14px; min-height: 66px; padding: 10px 18px; font-size: 19px; }
+  .loop-list .down { align-self: center; font: 500 20px/1 var(--mono); }
+  .loop-list .back { text-align: center; font-size: 16px; }
+
+  .is-page .source { order: 8; flex-wrap: wrap; gap: 2px 10px; font: 500 14px/1.5 var(--sans); white-space: normal; overflow: visible; }
+  .is-page .source > * { padding: 8px 0; }
+  .is-page .source > *::before { display: none; }
+  .is-page .source.credit { margin-top: -20px; }
+  .is-page .memo { order: 9; border-top: 1px solid var(--grid-line); font-size: 16px; line-height: 1.65; }
+  .memo summary { min-height: 44px; padding: 10px 0; font-weight: 700; color: var(--muted); cursor: pointer; }
+  .memo p { margin: 0 0 8px; }
+}
+
+/* 태블릿 폭에서는 카드 쌍을 나란히 둔다. */
+@media screen and (min-width: 600px) {
+  .is-page .d-pair { display: grid; grid-template-columns: 1fr 1fr; }
+  .is-page .d-pair > * { grid-column: 1 / -1; }
+  .is-page .d-pair > .side0 { grid-area: 2 / 1; }
+  .is-page .d-pair > .side1 { grid-area: 2 / 2; }
+  .is-page .d-pair > .badge { justify-self: end; margin: 0 14px -21px 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rv.on .app, .rv.on .solid { animation: none !important; }
+  .rv.on { animation-duration: 0.01s; }
+  .grow, .draw, .fade, .arrow::after { transition: none; }
+}
+
+/* 인쇄: 슬라이드마다 한 페이지, 모든 요소가 나타난 최종 상태로 출력한다. */
+@page { size: 1920px 1080px; margin: 0; }
+@media print {
+  html, body { height: auto; overflow: visible; background: none; }
+  #stage { --ix: 0px !important; --iy: 0px !important; position: static; transform: none !important; width: 1920px; height: auto; }
+  .slide { display: block !important; position: relative; overflow: hidden; width: 1920px; height: 1080px; break-after: page; }
+  #page, #note, #touch, #unrotate, #present { display: none !important; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+/* ---- 발표 도구: 돋보기와 펜 ---- */
+#tools { position: fixed; right: calc(158px * var(--s)); bottom: calc(18px * var(--s)); z-index: 30; display: flex; align-items: center; gap: calc(10px * var(--s)); font-family: var(--sans); transition: opacity 0.2s; }
+#tools button { position: relative; flex: none; display: grid; place-items: center; width: calc(52px * var(--s)); height: calc(52px * var(--s)); min-width: 34px; min-height: 34px; padding: 0; border: 2px solid var(--ink); border-radius: 50%; background: var(--card); color: var(--ink); cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; }
+#tools button svg { position: static; width: 58%; height: 58%; fill: currentColor; stroke: none; }
+#tools button:hover { transform: translateY(-2px); }
+#tools button:focus-visible { outline: 3px solid #2F6BFF; outline-offset: 3px; }
+#tools button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+#tools .panel { display: none; align-items: center; gap: calc(8px * var(--s)); padding: calc(6px * var(--s)) calc(10px * var(--s)); border: 2px solid var(--ink); border-radius: 999px; background: var(--card); box-shadow: var(--shadow); }
+#tools.pen .panel { display: flex; }
+#tools .panel button { width: calc(42px * var(--s)); height: calc(42px * var(--s)); min-width: 30px; min-height: 30px; border-color: transparent; background: none; }
+#tools .panel button[aria-checked="true"] { border-color: var(--ink); }
+#tools .panel button:disabled { opacity: 0.3; cursor: default; transform: none; }
+#tools .dot { width: 58%; height: 58%; border-radius: 50%; background: var(--c); }
+#tools .dot.wide { width: 70%; height: 38%; border-radius: 4px; }
+#tools .bar { width: 2px; height: calc(26px * var(--s)); background: var(--grid-line); }
+.is-idle #tools:not(.pen, .lens) { opacity: 0; }
+.is-page :is(#tools, #lens, #pad), .is-touch.is-portrait :is(#tools, #lens, #pad) { display: none !important; }
+
+#lens { position: fixed; left: 0; top: 0; z-index: 20; display: none; width: calc(var(--d) * 1px); height: calc(var(--d) * 1px); border-radius: 50%; overflow: hidden; pointer-events: none; border: 6px solid var(--lens-ring, #BCD6FF); background: var(--paper); box-shadow: 0 16px 44px rgba(60, 90, 140, 0.28); }
+#lens.on { display: block; }
+#lens .view { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+#lens .view * { animation: none !important; transition: none !important; }
+.has-lens #stage, .has-lens #stage * { cursor: none !important; }
+
+/* 펜 자국은 슬라이드 안의 그림이라 창 크기가 바뀌어도 제자리에 있다. */
+svg.ink { left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; }
+svg.ink path { fill: none; stroke: var(--c); stroke-width: 7; }
+svg.ink path.wide { stroke-width: 32; opacity: 0.7; mix-blend-mode: multiply; }
+:is(.theme-night) svg.ink path.wide { opacity: 0.4; mix-blend-mode: normal; }
+.is-page svg.ink { display: none; }
+#pad { position: fixed; inset: 0; z-index: 10; display: none; touch-action: none; }
+#pad.on { display: block; }
+@media print { #tools, #lens, #pad { display: none !important; } }
+
+/* ==== 접은 종이: 카드, 아이콘, 배치 ==== */
+/* 카드: 오른쪽 아래가 접힌 종이 */
+.card, .card.rv, .card.rv.shown { --fold: 40px; border: 0; box-shadow: none; filter: var(--cast); background: linear-gradient(-45deg, transparent calc(var(--fold) * .7071), var(--card) calc(var(--fold) * .7071 + .5px)); }
+.card::after { content: ""; position: absolute; right: 0; bottom: 0; width: var(--fold); height: var(--fold); clip-path: polygon(0 0, 100% 0, 0 100%); background: linear-gradient(135deg, var(--flap, #E9E3D6) 20%, color-mix(in srgb, var(--flap, #E9E3D6) 78%, #fff) 50%); }
+.card.invert { --card: #4F5C90; --flap: #A9B5E0; background: linear-gradient(-45deg, transparent calc(var(--fold) * .7071), #4F5C90 calc(var(--fold) * .7071 + .5px)); color: #FFF3DC; }
+.theme-night .card:not(.invert) { --card: #FFF8E8; --ink: #3A4468; --muted: #707893; color: #3A4468; }
+.theme-night .card.invert { --card: #FAEBC3; --flap: #E6C274; --ink: #3A4468; background: linear-gradient(-45deg, transparent calc(var(--fold) * .7071), #FAEBC3 calc(var(--fold) * .7071 + .5px)); color: #3A4468; }
+.t0 { --tint: var(--teal); --deep: var(--teal-d); } .t1 { --tint: var(--gold); --deep: var(--gold-d); }
+.t2 { --tint: var(--coral); --deep: var(--coral-d); } .t3 { --tint: var(--blue); --deep: var(--blue-d); }
+.node.card { --card: var(--tint); --flap: var(--deep); color: #3A4468; }
+.node .mono { font-family: var(--sans); font-weight: 800; color: #3A4468; opacity: .55; letter-spacing: 0; }
+.p-label.card, .node.row.card { --fold: 26px; }
+.is-page .card { --fold: 24px !important; }
+.d-cycle > svg:not(.ink) { stroke-width: 4; }
+.row-label .mono { font-family: var(--sans); font-weight: 800; }
+.col-head { border: 0; background: var(--tint); color: #3A4468; border-radius: 5px 5px 0 0; }
+.win-head { border: 0; background: var(--gold); border-radius: 5px 5px 0 0; }
+.win-head i { display: none; }
+.win-head .mono { font-family: var(--sans); font-weight: 800; margin-left: 8px; color: #3A4468; }
+.win-line { font-family: var(--sans); font-weight: 500; }
+.tag, .pill { background: var(--coral-d); color: #FFFDF7; border: 0; border-radius: 4px; filter: var(--cast) !important; }
+.tag { background: #3A4468; }
+.pill { background: #F7BBA8; color: #3A4468; }
+.badge { background: #F7BBA8; color: #3A4468; border: 0; border-radius: 4px; }
+.box svg { translate: 2px 2px; }
+.is-page .box svg { translate: 1px 1px; }
+.box { border: 0; border-radius: 4px; background: #ECE7DC; }
+.box.yes { background: var(--teal-d); } .box.yes svg { stroke: #FFFDF7; }
+.box.no { background: #FBE3DB; } .box.no svg { stroke: #D98871; }
+.rule { background: none; border-top: 2px dashed var(--grid-line); margin: 0 40px; }
+.track { border: 0; background: #DDD6C6; border-radius: 4px; } .fill { background: var(--teal-d); }
+.stop::after { content: ""; display: inline-block; width: .17em; height: .17em; margin-left: .1em; background: #F4AE86; }
+.headline { letter-spacing: -.03em; }
+/* 입체 아이콘: 명암은 두고 색만 흰빛과 섞어 파스텔로 만든다. 회사 로고에는 쓰지 않는다. */
+.solid, .emoji { filter: url(#pastel) drop-shadow(0 3px 4px rgba(72, 80, 120, .2)) !important; }
+/* 사람 그림은 원래 검은색이라 연보라로 바꾼다. */
+.solid:is(.k-user, .k-team) { filter: url(#pastel-ink) drop-shadow(0 3px 4px rgba(72, 80, 120, .2)) !important; }
+.world { filter: url(#pastel-soft); position: absolute; pointer-events: none; }
+html:not(.is-page) .headline { left: 150px; width: 1620px; top: 176px; text-align: left; font-size: 76px; }
+html:not(.is-page) .slide.is-title .headline { top: auto; bottom: 500px; width: 960px; font-size: 128px; line-height: 1.12; white-space: normal; text-wrap: balance; }
+html:not(.is-page) .slide.is-title.long .headline { font-size: 104px; }
+html:not(.is-page) .slide.is-title.longer .headline { font-size: 84px; }
+html:not(.is-page) .is-title .sub { left: 156px; top: 616px; width: 900px; text-align: left; font-size: 40px; color: #E9DDBB; }
+html:not(.is-page) .is-title .title-icons { left: 156px; top: 740px; width: 900px; justify-content: flex-start; gap: 22px; }
+html:not(.is-page) .is-title .title-icons > * { width: 84px !important; height: 84px !important; }
+html:not(.is-page) .world { right: 120px; top: 170px; width: 740px; }
+html:not(.is-page) .arrow { height: 5px; border-radius: 3px; margin-top: -1px; }
+html:not(.is-page) .arrow::after { border: 0; width: 20px; height: 24px; top: -9.5px; right: -8px; background: var(--ink); clip-path: polygon(0 0, 100% 50%, 0 100%); transform: none; }
+html:not(.is-page) .icon-cell > :first-child { position: relative; padding: 0; }
+html:not(.is-page) .icon-cell::before { content: ""; position: absolute; top: -14px; width: 172px; height: 172px; background: linear-gradient(-45deg, transparent 25px, var(--tint) 25.5px); filter: var(--cast); }
+html:not(.is-page) .icon-cell::after { content: ""; position: absolute; left: calc(50% + 50px); top: 122px; width: 36px; height: 36px; background: var(--deep); clip-path: polygon(0 0, 100% 0, 0 100%); }
+html:not(.is-page) .icon-cell .label { margin-top: 28px; }
+.is-page .slide > .world { width: 250px !important; max-width: 250px; height: auto; order: -2; align-self: center; margin: 0 auto; position: static; }
+.is-page .cmp .box.yes { background: var(--teal-d); }
+
+/* ---- 단축키 안내: 오른쪽 위 i 버튼 ---- */
+#help { position: fixed; right: calc(40px * var(--s)); top: calc(24px * var(--s)); z-index: 31; font-family: var(--sans); color: var(--ink); word-break: keep-all; transition: opacity 0.2s; }
+#t-help { display: grid; place-items: center; margin-left: auto; width: calc(46px * var(--s)); height: calc(46px * var(--s)); min-width: 32px; min-height: 32px; padding: 0; border: 2px solid var(--ink); border-radius: 50%; background: var(--card); color: var(--ink); font: 800 max(17px, calc(25px * var(--s))) / 1 var(--sans); cursor: pointer; }
+.theme-night #t-help { background: var(--card); }
+#t-help:focus-visible { outline: 3px solid #2F6BFF; outline-offset: 3px; }
+#t-help[aria-expanded="true"] { background: var(--ink); color: var(--paper); }
+#keys { position: absolute; right: 0; top: calc(100% + 12px); width: max-content; max-height: calc(100vh - 110px); overflow-y: auto; padding: 20px 26px 22px; border-radius: 6px; background: #FFFEFB; color: #3A4468; box-shadow: 0 2px 0 rgba(42, 52, 84, .12), 0 18px 44px rgba(42, 52, 84, .24); font-size: clamp(15px, calc(21px * var(--s)), 26px); line-height: 1.4; }
+#keys[hidden] { display: none; }
+#keys h2 { margin: 0 0 .6em; font-size: 1.15em; font-weight: 800; }
+#keys dl { display: grid; grid-template-columns: auto 1fr; gap: .5em 1.2em; margin: 0; align-items: center; }
+#keys dt { display: flex; gap: .35em; } #keys dd { margin: 0; font-weight: 500; }
+#keys kbd { min-width: 1.9em; padding: .16em .5em; border-radius: 4px; background: #DCE5F7; font: 700 .88em var(--sans); text-align: center; box-shadow: 0 2px 0 #9DB0DC; }
+.is-idle #help:not(.open) { opacity: 0; }
+.is-page #help, .is-touch #help { display: none; }
+@media print { #help { display: none !important; } }
+</style>
+</head>
+<body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="pastel" color-interpolation-filters="sRGB"><feColorMatrix values=".62 .03 .03 0 .32 .03 .62 .03 0 .32 .03 .03 .60 0 .37 0 0 0 1 0"/></filter><filter id="pastel-ink" color-interpolation-filters="sRGB"><feColorMatrix values=".9 0 0 0 .5 0 .9 0 0 .53 0 0 .7 0 .76 0 0 0 1 0"/></filter><filter id="pastel-soft" color-interpolation-filters="sRGB"><feColorMatrix values=".78 .02 .02 0 .18 .02 .78 .02 0 .18 .02 .02 .76 0 .21 0 0 0 1 0"/></filter></svg>
+<div id="stage"><div id="note"></div><div id="page"></div></div>
+<div id="touch">
+  <div id="touch-text"></div>
+  <div id="touch-bar"><button id="t-prev" type="button">이전</button><button id="t-big" type="button">크게</button><button id="t-page" type="button">스크롤</button><button id="t-next" type="button">다음</button></div>
+</div>
+<button id="unrotate" type="button">닫기</button>
+<button id="present" type="button">발표 화면</button>
+<div id="pad"></div>
+<div id="lens" aria-hidden="true" inert><div class="view"></div></div>
+<div id="tools">
+  <div class="panel" role="radiogroup" aria-label="펜 색"></div>
+  <button id="t-lens" type="button" aria-pressed="false" aria-label="돋보기" title="돋보기 (M)"></button>
+  <button id="t-pen" type="button" aria-pressed="false" aria-label="펜" title="펜 (P)"></button>
+</div>
+
+<div id="help">
+  <button id="t-help" type="button" aria-expanded="false" aria-controls="keys" aria-label="단축키 보기" title="단축키 (I)">i</button>
+  <div id="keys" hidden>
+    <h2>단축키</h2>
+    <dl>
+      <dt><kbd>→</kbd><kbd>Space</kbd></dt><dd>다음 (화면을 눌러도 됨)</dd>
+      <dt><kbd>←</kbd></dt><dd>이전</dd>
+      <dt><kbd>A</kbd></dt><dd>이 장 전부 보기</dd>
+      <dt><kbd>F</kbd></dt><dd>전체 화면</dd>
+      <dt><kbd>N</kbd></dt><dd>발표자 메모</dd>
+      <dt><kbd>M</kbd></dt><dd>돋보기 (스크롤로 배율 조절)</dd>
+      <dt><kbd>P</kbd></dt><dd>펜</dd>
+      <dt><kbd>Z</kbd><kbd>X</kbd></dt><dd>펜: 한 획 지우기, 모두 지우기</dd>
+      <dt><kbd>Home</kbd><kbd>End</kbd></dt><dd>처음, 끝</dd>
+      <dt><kbd>I</kbd></dt><dd>이 안내 열기, 닫기</dd>
+      <dt><kbd>Esc</kbd></dt><dd>안내, 돋보기, 펜 끄기</dd>
+    </dl>
+  </div>
+</div>
+
+<!-- 장면 목록. build.mjs가 scenes.json 내용을 여기에 넣는다. 파일을 더블클릭해도 열리도록 내장한다. -->
+<script type="application/json" id="scenes-data">/*__SCENES__*/[]</script>
+<script type="application/json" id="assets-data">/*__ASSETS__*/{"icons":{},"emoji":{},"world":""}</script>
+<!--__LICENSES__-->
+
+<script>
+(() => {
+  const scenes = JSON.parse(document.getElementById("scenes-data").textContent);
+  const stage = document.getElementById("stage");
+  const page = document.getElementById("page");
+  const noteBox = document.getElementById("note");
+  const W = 1920;
+  const NS = "http://www.w3.org/2000/svg";
+
+  // ---- 작은 도구들 ----
+  const el = (cls, style = {}, text) => {
+    const d = document.createElement("div");
+    d.className = cls;
+    Object.entries(style).forEach(([k, v]) =>
+      k.startsWith("--") ? d.style.setProperty(k, v) : (d.style[k] = typeof v === "number" ? v + "px" : v));
+    if (text !== undefined) d.textContent = text;
+    return d;
+  };
+  const span = (cls, text) => { const s = document.createElement("span"); s.className = cls; s.textContent = text; return s; };
+  const svg = (w, h, style = {}) => {
+    const s = document.createElementNS(NS, "svg");
+    s.setAttribute("viewBox", `0 0 ${w} ${h}`);
+    Object.entries({ width: w, height: h, ...style }).forEach(([k, v]) => (s.style[k] = typeof v === "number" ? v + "px" : v));
+    return s;
+  };
+  const path = (d, cls = "") => {
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", d);
+    if (cls) p.setAttribute("class", cls);
+    return p;
+  };
+  // 그려지는 선: 길이를 재서 CSS 변수로 넘긴다.
+  const drawable = (p, len) => { p.classList.add("draw"); p.style.setProperty("--len", Math.ceil(len)); return p; };
+  // step 번호를 붙인 요소는 그 단계에서 나타난다. 0은 슬라이드에 들어오자마자.
+  const at = (node, step, delay = 0) => {
+    node.dataset.step = step;
+    if (delay) { node.style.animationDelay = delay + "s"; node.style.transitionDelay = delay + "s"; }
+    return node;
+  };
+  const num = (i) => String(i + 1).padStart(2, "0");
+  // 항목은 글자만 쓰거나 { text, icon } 으로 쓴다.
+  const textOf = (v) => (v && typeof v === "object" ? v.text : v) ?? "";
+  const iconOf = (v) => (v && typeof v === "object" && v.icon ? v.icon : undefined);
+  const MARKS = { o: "M4 12l5 5L20 6", x: "M5 5l14 14M19 5L5 19" };
+  const markOf = (v) => {
+    if (v === true || /^(o|✓|✔|yes|예|가능)$/i.test(String(v))) return "o";
+    if (v === false || /^(x|✕|✗|×|no|아니오|불가)$/i.test(String(v))) return "x";
+    return null;
+  };
+
+  // 기본 아이콘: Phosphor Icons duotone(MIT). 256x256 격자의 [옅은 면, 진한 선]. 이름 목록은 build.mjs가 여기서 읽어 검사한다.
+  const ICONS = {
+    code: ["M240,128l-48,40H64L16,128,64,88H192Z", "M69.12,94.15,28.5,128l40.62,33.85a8,8,0,1,1-10.24,12.29l-48-40a8,8,0,0,1,0-12.29l48-40a8,8,0,0,1,10.24,12.3Zm176,27.7-48-40a8,8,0,1,0-10.24,12.3L227.5,128l-40.62,33.85a8,8,0,1,0,10.24,12.29l48-40a8,8,0,0,0,0-12.29ZM162.73,32.48a8,8,0,0,0-10.25,4.79l-64,176a8,8,0,0,0,4.79,10.26A8.14,8.14,0,0,0,96,224a8,8,0,0,0,7.52-5.27l64-176A8,8,0,0,0,162.73,32.48Z"],
+    doc: ["M208,88H152V32Z", "M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34ZM160,51.31,188.69,80H160ZM200,216H56V40h88V88a8,8,0,0,0,8,8h48V216Zm-32-80a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,136Zm0,32a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,168Z"],
+    image: ["M224,56V178.06l-39.72-39.72a8,8,0,0,0-11.31,0L147.31,164,97.66,114.34a8,8,0,0,0-11.32,0L32,168.69V56a8,8,0,0,1,8-8H216A8,8,0,0,1,224,56Z", "M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,16V158.75l-26.07-26.06a16,16,0,0,0-22.63,0l-20,20-44-44a16,16,0,0,0-22.62,0L40,149.37V56ZM40,172l52-52,80,80H40Zm176,28H194.63l-36-36,20-20L216,181.38V200ZM144,100a12,12,0,1,1,12,12A12,12,0,0,1,144,100Z"],
+    chat: ["M224,128A96,96,0,0,1,79.93,211.11h0L42.54,223.58a8,8,0,0,1-10.12-10.12l12.47-37.39h0A96,96,0,1,1,224,128Z", "M128,24A104,104,0,0,0,36.18,176.88L24.83,210.93a16,16,0,0,0,20.24,20.24l34.05-11.35A104,104,0,1,0,128,24Zm0,192a87.87,87.87,0,0,1-44.06-11.81,8,8,0,0,0-4-1.08,7.85,7.85,0,0,0-2.53.42L40,216,52.47,178.6a8,8,0,0,0-.66-6.54A88,88,0,1,1,128,216Zm12-88a12,12,0,1,1-12-12A12,12,0,0,1,140,128Zm-44,0a12,12,0,1,1-12-12A12,12,0,0,1,96,128Zm88,0a12,12,0,1,1-12-12A12,12,0,0,1,184,128Z"],
+    settings: ["M128,80a24,24,0,1,1-24-24A24,24,0,0,1,128,80Zm40,72a24,24,0,1,0,24,24A24,24,0,0,0,168,152Z", "M40,88H73a32,32,0,0,0,62,0h81a8,8,0,0,0,0-16H135a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16Zm64-24A16,16,0,1,1,88,80,16,16,0,0,1,104,64ZM216,168H199a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16h97a32,32,0,0,0,62,0h17a8,8,0,0,0,0-16Zm-48,24a16,16,0,1,1,16-16A16,16,0,0,1,168,192Z"],
+    search: ["M192,112a80,80,0,1,1-80-80A80,80,0,0,1,192,112Z", "M229.66,218.34,179.6,168.28a88.21,88.21,0,1,0-11.32,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"],
+    clock: ["M224,128a96,96,0,1,1-96-96A96,96,0,0,1,224,128Z", "M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm64-88a8,8,0,0,1-8,8H128a8,8,0,0,1-8-8V72a8,8,0,0,1,16,0v48h48A8,8,0,0,1,192,128Z"],
+    user: ["M192,96a64,64,0,1,1-64-64A64,64,0,0,1,192,96Z", "M230.92,212c-15.23-26.33-38.7-45.21-66.09-54.16a72,72,0,1,0-73.66,0C63.78,166.78,40.31,185.66,25.08,212a8,8,0,1,0,13.85,8c18.84-32.56,52.14-52,89.07-52s70.23,19.44,89.07,52a8,8,0,1,0,13.85-8ZM72,96a56,56,0,1,1,56,56A56.06,56.06,0,0,1,72,96Z"],
+    team: ["M168,144a40,40,0,1,1-40-40A40,40,0,0,1,168,144ZM64,56A32,32,0,1,0,96,88,32,32,0,0,0,64,56Zm128,0a32,32,0,1,0,32,32A32,32,0,0,0,192,56Z", "M244.8,150.4a8,8,0,0,1-11.2-1.6A51.6,51.6,0,0,0,192,128a8,8,0,0,1,0-16,24,24,0,1,0-23.24-30,8,8,0,1,1-15.5-4A40,40,0,1,1,219,117.51a67.94,67.94,0,0,1,27.43,21.68A8,8,0,0,1,244.8,150.4ZM190.92,212a8,8,0,1,1-13.85,8,57,57,0,0,0-98.15,0,8,8,0,1,1-13.84-8,72.06,72.06,0,0,1,33.74-29.92,48,48,0,1,1,58.36,0A72.06,72.06,0,0,1,190.92,212ZM128,176a32,32,0,1,0-32-32A32,32,0,0,0,128,176ZM72,120a8,8,0,0,0-8-8A24,24,0,1,1,87.24,82a8,8,0,1,0,15.5-4A40,40,0,1,0,37,117.51,67.94,67.94,0,0,0,9.6,139.19a8,8,0,1,0,12.8,9.61A51.6,51.6,0,0,1,64,128,8,8,0,0,0,72,120Z"],
+    check: ["M224,128a96,96,0,1,1-96-96A96,96,0,0,1,224,128Z", "M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"],
+    close: ["M224,128a96,96,0,1,1-96-96A96,96,0,0,1,224,128Z", "M165.66,101.66,139.31,128l26.35,26.34a8,8,0,0,1-11.32,11.32L128,139.31l-26.34,26.35a8,8,0,0,1-11.32-11.32L116.69,128,90.34,101.66a8,8,0,0,1,11.32-11.32L128,116.69l26.34-26.35a8,8,0,0,1,11.32,11.32ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"],
+    plus: ["M224,128a96,96,0,1,1-96-96A96,96,0,0,1,224,128Z", "M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm48-88a8,8,0,0,1-8,8H136v32a8,8,0,0,1-16,0V136H88a8,8,0,0,1,0-16h32V88a8,8,0,0,1,16,0v32h32A8,8,0,0,1,176,128Z"],
+    arrow: ["M224,128a96,96,0,1,1-96-96A96,96,0,0,1,224,128Z", "M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm45.66-93.66a8,8,0,0,1,0,11.32l-32,32a8,8,0,0,1-11.32-11.32L148.69,136H88a8,8,0,0,1,0-16h60.69l-18.35-18.34a8,8,0,0,1,11.32-11.32Z"],
+    question: ["M224,128a96,96,0,1,1-96-96A96,96,0,0,1,224,128Z", "M140,180a12,12,0,1,1-12-12A12,12,0,0,1,140,180ZM128,72c-22.06,0-40,16.15-40,36v4a8,8,0,0,0,16,0v-4c0-11,10.77-20,24-20s24,9,24,20-10.77,20-24,20a8,8,0,0,0-8,8v8a8,8,0,0,0,16,0v-.72c18.24-3.35,32-17.9,32-35.28C168,88.15,150.06,72,128,72Zm104,56A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"],
+    warning: ["M215.46,216H40.54C27.92,216,20,202.79,26.13,192.09L113.59,40.22c6.3-11,22.52-11,28.82,0l87.46,151.87C236,202.79,228.08,216,215.46,216Z", "M236.8,188.09,149.35,36.22h0a24.76,24.76,0,0,0-42.7,0L19.2,188.09a23.51,23.51,0,0,0,0,23.72A24.35,24.35,0,0,0,40.55,224h174.9a24.35,24.35,0,0,0,21.33-12.19A23.51,23.51,0,0,0,236.8,188.09ZM222.93,203.8a8.5,8.5,0,0,1-7.48,4.2H40.55a8.5,8.5,0,0,1-7.48-4.2,7.59,7.59,0,0,1,0-7.72L120.52,44.21a8.75,8.75,0,0,1,15,0l87.45,151.87A7.59,7.59,0,0,1,222.93,203.8ZM120,144V104a8,8,0,0,1,16,0v40a8,8,0,0,1-16,0Zm20,36a12,12,0,1,1-12-12A12,12,0,0,1,140,180Z"],
+    bolt: ["M96,240l16-80L48,136,160,16,144,96l64,24Z", "M215.79,118.17a8,8,0,0,0-5-5.66L153.18,90.9l14.66-73.33a8,8,0,0,0-13.69-7l-112,120a8,8,0,0,0,3,13l57.63,21.61L88.16,238.43a8,8,0,0,0,13.69,7l112-120A8,8,0,0,0,215.79,118.17ZM109.37,214l10.47-52.38a8,8,0,0,0-5-9.06L62,132.71l84.62-90.66L136.16,94.43a8,8,0,0,0,5,9.06l52.8,19.8Z"],
+    memory: ["M216,80c0,26.51-39.4,48-88,48S40,106.51,40,80s39.4-48,88-48S216,53.49,216,80Z", "M128,24C74.17,24,32,48.6,32,80v96c0,31.4,42.17,56,96,56s96-24.6,96-56V80C224,48.6,181.83,24,128,24Zm80,104c0,9.62-7.88,19.43-21.61,26.92C170.93,163.35,150.19,168,128,168s-42.93-4.65-58.39-13.08C55.88,147.43,48,137.62,48,128V111.36c17.06,15,46.23,24.64,80,24.64s62.94-9.68,80-24.64ZM69.61,53.08C85.07,44.65,105.81,40,128,40s42.93,4.65,58.39,13.08C200.12,60.57,208,70.38,208,80s-7.88,19.43-21.61,26.92C170.93,115.35,150.19,120,128,120s-42.93-4.65-58.39-13.08C55.88,99.43,48,89.62,48,80S55.88,60.57,69.61,53.08ZM186.39,202.92C170.93,211.35,150.19,216,128,216s-42.93-4.65-58.39-13.08C55.88,195.43,48,185.62,48,176V159.36c17.06,15,46.23,24.64,80,24.64s62.94-9.68,80-24.64V176C208,185.62,200.12,195.43,186.39,202.92Z"],
+    link: ["M218.34,119.6,183.6,154.34a46.58,46.58,0,0,1-44.31,12.26c-.31.34-.62.67-.95,1L103.6,202.34A46.63,46.63,0,1,1,37.66,136.4L72.4,101.66A46.6,46.6,0,0,1,116.71,89.4c.31-.34.62-.67,1-1L152.4,53.66a46.63,46.63,0,0,1,65.94,65.94Z", "M240,88.23a54.43,54.43,0,0,1-16,37L189.25,160a54.27,54.27,0,0,1-38.63,16h-.05A54.63,54.63,0,0,1,96,119.84a8,8,0,0,1,16,.45A38.62,38.62,0,0,0,150.58,160h0a38.39,38.39,0,0,0,27.31-11.31l34.75-34.75a38.63,38.63,0,0,0-54.63-54.63l-11,11A8,8,0,0,1,135.7,59l11-11A54.65,54.65,0,0,1,224,48,54.86,54.86,0,0,1,240,88.23ZM109,185.66l-11,11A38.41,38.41,0,0,1,70.6,208h0a38.63,38.63,0,0,1-27.29-65.94L78,107.31A38.63,38.63,0,0,1,144,135.71a8,8,0,0,0,7.78,8.22H152a8,8,0,0,0,8-7.78A54.86,54.86,0,0,0,144,96a54.65,54.65,0,0,0-77.27,0L32,130.75A54.62,54.62,0,0,0,70.56,224h0a54.28,54.28,0,0,0,38.64-16l11-11A8,8,0,0,0,109,185.66Z"],
+    calendar: ["M216,48V88H40V48a8,8,0,0,1,8-8H208A8,8,0,0,1,216,48Z", "M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208,208H48V96H208V208Z"],
+    mail: ["M224,56l-96,88L32,56Z", "M224,48H32a8,8,0,0,0-8,8V192a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A8,8,0,0,0,224,48ZM203.43,64,128,133.15,52.57,64ZM216,192H40V74.19l82.59,75.71a8,8,0,0,0,10.82,0L216,74.19V192Z"],
+    folder: ["M128,80H32V56a8,8,0,0,1,8-8H92.69a8,8,0,0,1,5.65,2.34Z", "M216,72H131.31L104,44.69A15.86,15.86,0,0,0,92.69,40H40A16,16,0,0,0,24,56V200.62A15.4,15.4,0,0,0,39.38,216H216.89A15.13,15.13,0,0,0,232,200.89V88A16,16,0,0,0,216,72ZM92.69,56l16,16H40V56ZM216,200H40V88H216Z"],
+    play: ["M228.23,134.69,84.15,222.81A8,8,0,0,1,72,216.12V39.88a8,8,0,0,1,12.15-6.69l144.08,88.12A7.82,7.82,0,0,1,228.23,134.69Z", "M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"],
+    video: ["M200,72V184a8,8,0,0,1-8,8H32a8,8,0,0,1-8-8V72a8,8,0,0,1,8-8H192A8,8,0,0,1,200,72Z", "M251.77,73a8,8,0,0,0-8.21.39L208,97.05V72a16,16,0,0,0-16-16H32A16,16,0,0,0,16,72V184a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V159l35.56,23.71A8,8,0,0,0,248,184a8,8,0,0,0,8-8V80A8,8,0,0,0,251.77,73ZM192,184H32V72H192V184Zm48-22.95-32-21.33V116.28L240,95Z"],
+    mic: ["M168,64v64a40,40,0,0,1-40,40h0a40,40,0,0,1-40-40V64a40,40,0,0,1,40-40h0A40,40,0,0,1,168,64Z", "M128,176a48.05,48.05,0,0,0,48-48V64a48,48,0,0,0-96,0v64A48.05,48.05,0,0,0,128,176ZM96,64a32,32,0,0,1,64,0v64a32,32,0,0,1-64,0Zm40,143.6V240a8,8,0,0,1-16,0V207.6A80.11,80.11,0,0,1,48,128a8,8,0,0,1,16,0,64,64,0,0,0,128,0,8,8,0,0,1,16,0A80.11,80.11,0,0,1,136,207.6Z"],
+    globe: ["M224,128a96,96,0,1,1-96-96A96,96,0,0,1,224,128Z", "M128,24h0A104,104,0,1,0,232,128,104.12,104.12,0,0,0,128,24Zm88,104a87.61,87.61,0,0,1-3.33,24H174.16a157.44,157.44,0,0,0,0-48h38.51A87.61,87.61,0,0,1,216,128ZM102,168H154a115.11,115.11,0,0,1-26,45A115.27,115.27,0,0,1,102,168Zm-3.9-16a140.84,140.84,0,0,1,0-48h59.88a140.84,140.84,0,0,1,0,48ZM40,128a87.61,87.61,0,0,1,3.33-24H81.84a157.44,157.44,0,0,0,0,48H43.33A87.61,87.61,0,0,1,40,128ZM154,88H102a115.11,115.11,0,0,1,26-45A115.27,115.27,0,0,1,154,88Zm52.33,0H170.71a135.28,135.28,0,0,0-22.3-45.6A88.29,88.29,0,0,1,206.37,88ZM107.59,42.4A135.28,135.28,0,0,0,85.29,88H49.63A88.29,88.29,0,0,1,107.59,42.4ZM49.63,168H85.29a135.28,135.28,0,0,0,22.3,45.6A88.29,88.29,0,0,1,49.63,168Zm98.78,45.6a135.28,135.28,0,0,0,22.3-45.6h35.66A88.29,88.29,0,0,1,148.41,213.6Z"],
+    loop: ["M216,128a88,88,0,1,1-88-88A88,88,0,0,1,216,128Z", "M224,48V96a8,8,0,0,1-8,8H168a8,8,0,0,1,0-16h28.69L182.06,73.37a79.56,79.56,0,0,0-56.13-23.43h-.45A79.52,79.52,0,0,0,69.59,72.71,8,8,0,0,1,58.41,61.27a96,96,0,0,1,135,.79L208,76.69V48a8,8,0,0,1,16,0ZM186.41,183.29a80,80,0,0,1-112.47-.66L59.31,168H88a8,8,0,0,0,0-16H40a8,8,0,0,0-8,8v48a8,8,0,0,0,16,0V179.31l14.63,14.63A95.43,95.43,0,0,0,130,222.06h.53a95.36,95.36,0,0,0,67.07-27.33,8,8,0,0,0-11.18-11.44Z"],
+    money: ["M160,128a32,32,0,1,1-32-32A32,32,0,0,1,160,128Zm40-64a48.85,48.85,0,0,0,40,40V64Zm0,128h40V152A48.85,48.85,0,0,0,200,192ZM16,152v40H56A48.85,48.85,0,0,0,16,152Zm0-48A48.85,48.85,0,0,0,56,64H16Z", "M128,88a40,40,0,1,0,40,40A40,40,0,0,0,128,88Zm0,64a24,24,0,1,1,24-24A24,24,0,0,1,128,152ZM240,56H16a8,8,0,0,0-8,8V192a8,8,0,0,0,8,8H240a8,8,0,0,0,8-8V64A8,8,0,0,0,240,56ZM24,72H45.37A40.81,40.81,0,0,1,24,93.37Zm0,112V162.63A40.81,40.81,0,0,1,45.37,184Zm208,0H210.63A40.81,40.81,0,0,1,232,162.63Zm0-38.35A56.78,56.78,0,0,0,193.65,184H62.35A56.78,56.78,0,0,0,24,145.65v-35.3A56.78,56.78,0,0,0,62.35,72h131.3A56.78,56.78,0,0,0,232,110.35Zm0-52.28A40.81,40.81,0,0,1,210.63,72H232Z"],
+    chart: ["M208,40V208H152V40Z", "M224,200h-8V40a8,8,0,0,0-8-8H152a8,8,0,0,0-8,8V80H96a8,8,0,0,0-8,8v40H48a8,8,0,0,0-8,8v64H32a8,8,0,0,0,0,16H224a8,8,0,0,0,0-16ZM160,48h40V200H160ZM104,96h40V200H104ZM56,144H88v56H56Z"],
+    trend: ["M232,56v64L168,56Z", "M232,48H168a8,8,0,0,0-5.66,13.66L188.69,88,136,140.69l-34.34-34.35a8,8,0,0,0-11.32,0l-72,72a8,8,0,0,0,11.32,11.32L96,123.31l34.34,34.35a8,8,0,0,0,11.32,0L200,99.31l26.34,26.35A8,8,0,0,0,240,120V56A8,8,0,0,0,232,48Zm-8,52.69L187.31,64H224Z"],
+    lock: ["M216,96V208a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V96a8,8,0,0,1,8-8H208A8,8,0,0,1,216,96Z", "M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96ZM208,208H48V96H208V208Zm-68-56a12,12,0,1,1-12-12A12,12,0,0,1,140,152Z"],
+    shield: ["M216,56v56c0,96-88,120-88,120S40,208,40,112V56a8,8,0,0,1,8-8H208A8,8,0,0,1,216,56Z", "M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm0,72c0,37.07-13.66,67.16-40.6,89.42A129.3,129.3,0,0,1,128,223.62a128.25,128.25,0,0,1-38.92-21.81C61.82,179.51,48,149.3,48,112l0-56,160,0ZM82.34,141.66a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32l-56,56a8,8,0,0,1-11.32,0Z"],
+    star: ["M229.06,108.79l-48.7,42,14.88,62.79a8.4,8.4,0,0,1-12.52,9.17L128,189.09,73.28,222.74a8.4,8.4,0,0,1-12.52-9.17l14.88-62.79-48.7-42A8.46,8.46,0,0,1,31.73,94L95.64,88.8l24.62-59.6a8.36,8.36,0,0,1,15.48,0l24.62,59.6L224.27,94A8.46,8.46,0,0,1,229.06,108.79Z", "M239.18,97.26A16.38,16.38,0,0,0,224.92,86l-59-4.76L143.14,26.15a16.36,16.36,0,0,0-30.27,0L90.11,81.23,31.08,86a16.46,16.46,0,0,0-9.37,28.86l45,38.83L53,211.75a16.38,16.38,0,0,0,24.5,17.82L128,198.49l50.53,31.08A16.4,16.4,0,0,0,203,211.75l-13.76-58.07,45-38.83A16.43,16.43,0,0,0,239.18,97.26Zm-15.34,5.47-48.7,42a8,8,0,0,0-2.56,7.91l14.88,62.8a.37.37,0,0,1-.17.48c-.18.14-.23.11-.38,0l-54.72-33.65a8,8,0,0,0-8.38,0L69.09,215.94c-.15.09-.19.12-.38,0a.37.37,0,0,1-.17-.48l14.88-62.8a8,8,0,0,0-2.56-7.91l-48.7-42c-.12-.1-.23-.19-.13-.5s.18-.27.33-.29l63.92-5.16A8,8,0,0,0,103,91.86l24.62-59.61c.08-.17.11-.25.35-.25s.27.08.35.25L153,91.86a8,8,0,0,0,6.75,4.92l63.92,5.16c.15,0,.24,0,.33.29S224,102.63,223.84,102.73Z"],
+    heart: ["M232,102c0,66-104,122-104,122S24,168,24,102A54,54,0,0,1,78,48c22.59,0,41.94,12.31,50,32,8.06-19.69,27.41-32,50-32A54,54,0,0,1,232,102Z", "M178,40c-20.65,0-38.73,8.88-50,23.89C116.73,48.88,98.65,40,78,40a62.07,62.07,0,0,0-62,62c0,70,103.79,126.66,108.21,129a8,8,0,0,0,7.58,0C136.21,228.66,240,172,240,102A62.07,62.07,0,0,0,178,40ZM128,214.8C109.74,204.16,32,155.69,32,102A46.06,46.06,0,0,1,78,56c19.45,0,35.78,10.36,42.6,27a8,8,0,0,0,14.8,0c6.82-16.67,23.15-27,42.6-27a46.06,46.06,0,0,1,46,46C224,155.61,146.24,204.15,128,214.8Z"],
+    phone: ["M192,56V200H64V56Z", "M176,16H80A24,24,0,0,0,56,40V216a24,24,0,0,0,24,24h96a24,24,0,0,0,24-24V40A24,24,0,0,0,176,16ZM72,64H184V192H72Zm8-32h96a8,8,0,0,1,8,8v8H72V40A8,8,0,0,1,80,32Zm96,192H80a8,8,0,0,1-8-8v-8H184v8A8,8,0,0,1,176,224Z"],
+    laptop: ["M216,72V176H40V72A16,16,0,0,1,56,56H200A16,16,0,0,1,216,72Z", "M232,168h-8V72a24,24,0,0,0-24-24H56A24,24,0,0,0,32,72v96H24a8,8,0,0,0-8,8v16a24,24,0,0,0,24,24H216a24,24,0,0,0,24-24V176A8,8,0,0,0,232,168ZM48,72a8,8,0,0,1,8-8H200a8,8,0,0,1,8,8v96H48ZM224,192a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8v-8H224ZM152,88a8,8,0,0,1-8,8H112a8,8,0,0,1,0-16h32A8,8,0,0,1,152,88Z"],
+    cloud: ["M240,128a80,80,0,0,1-80,80H72A56,56,0,1,1,85.92,97.74l0,.1A80,80,0,0,1,240,128Z", "M160,40A88.09,88.09,0,0,0,81.29,88.67,64,64,0,1,0,72,216h88a88,88,0,0,0,0-176Zm0,160H72a48,48,0,0,1,0-96c1.1,0,2.2,0,3.29.11A88,88,0,0,0,72,128a8,8,0,0,0,16,0,72,72,0,1,1,72,72Z"],
+    robot: ["M200,56H56A24,24,0,0,0,32,80V192a24,24,0,0,0,24,24H200a24,24,0,0,0,24-24V80A24,24,0,0,0,200,56ZM164,184H92a20,20,0,0,1,0-40h72a20,20,0,0,1,0,40Z", "M200,48H136V16a8,8,0,0,0-16,0V48H56A32,32,0,0,0,24,80V192a32,32,0,0,0,32,32H200a32,32,0,0,0,32-32V80A32,32,0,0,0,200,48Zm16,144a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V80A16,16,0,0,1,56,64H200a16,16,0,0,1,16,16ZM72,108a12,12,0,1,1,12,12A12,12,0,0,1,72,108Zm88,0a12,12,0,1,1,12,12A12,12,0,0,1,160,108Zm4,28H92a28,28,0,0,0,0,56h72a28,28,0,0,0,0-56Zm-24,16v24H116V152ZM80,164a12,12,0,0,1,12-12h8v24H92A12,12,0,0,1,80,164Zm84,12h-8V152h8a12,12,0,0,1,0,24Z"],
+    idea: ["M208,104a79.86,79.86,0,0,1-30.59,62.92A24.29,24.29,0,0,0,168,186v6a8,8,0,0,1-8,8H96a8,8,0,0,1-8-8v-6a24.11,24.11,0,0,0-9.3-19A79.87,79.87,0,0,1,48,104.45C47.76,61.09,82.72,25,126.07,24A80,80,0,0,1,208,104Z", "M176,232a8,8,0,0,1-8,8H88a8,8,0,0,1,0-16h80A8,8,0,0,1,176,232Zm40-128a87.55,87.55,0,0,1-33.64,69.21A16.24,16.24,0,0,0,176,186v6a16,16,0,0,1-16,16H96a16,16,0,0,1-16-16v-6a16,16,0,0,0-6.23-12.66A87.59,87.59,0,0,1,40,104.49C39.74,56.83,78.26,17.14,125.88,16A88,88,0,0,1,216,104Zm-16,0a72,72,0,0,0-73.74-72c-39,.92-70.47,33.39-70.26,72.39a71.65,71.65,0,0,0,27.64,56.3A32,32,0,0,1,96,186v6h64v-6a32.15,32.15,0,0,1,12.47-25.35A71.65,71.65,0,0,0,200,104Zm-16.11-9.34a57.6,57.6,0,0,0-46.56-46.55,8,8,0,0,0-2.66,15.78c16.57,2.79,30.63,16.85,33.44,33.45A8,8,0,0,0,176,104a9,9,0,0,0,1.35-.11A8,8,0,0,0,183.89,94.66Z"],
+    target: ["M176,128a48,48,0,1,1-48-48A48,48,0,0,1,176,128Z", "M221.87,83.16A104.1,104.1,0,1,1,195.67,49l22.67-22.68a8,8,0,0,1,11.32,11.32l-96,96a8,8,0,0,1-11.32-11.32l27.72-27.72a40,40,0,1,0,17.87,31.09,8,8,0,1,1,16-.9,56,56,0,1,1-22.38-41.65L184.3,60.39a87.88,87.88,0,1,0,23.13,29.67,8,8,0,0,1,14.44-6.9Z"],
+    flag: ["M224,56V176c-64,55.43-112-55.43-176,0V56C112,.57,160,111.43,224,56Z", "M42.76,50A8,8,0,0,0,40,56V224a8,8,0,0,0,16,0V179.77c26.79-21.16,49.87-9.75,76.45,3.41,16.4,8.11,34.06,16.85,53,16.85,13.93,0,28.54-4.75,43.82-18a8,8,0,0,0,2.76-6V56A8,8,0,0,0,218.76,50c-28,24.23-51.72,12.49-79.21-1.12C111.07,34.76,78.78,18.79,42.76,50ZM216,172.25c-26.79,21.16-49.87,9.74-76.45-3.41-25-12.35-52.81-26.13-83.55-8.4V59.79c26.79-21.16,49.87-9.75,76.45,3.4,25,12.35,52.82,26.13,83.55,8.4Z"],
+    book: ["M232,56V200H160a32,32,0,0,0-32,32,32,32,0,0,0-32-32H24V56H96a32,32,0,0,1,32,32,32,32,0,0,1,32-32Z", "M232,48H160a40,40,0,0,0-32,16A40,40,0,0,0,96,48H24a8,8,0,0,0-8,8V200a8,8,0,0,0,8,8H96a24,24,0,0,1,24,24,8,8,0,0,0,16,0,24,24,0,0,1,24-24h72a8,8,0,0,0,8-8V56A8,8,0,0,0,232,48ZM96,192H32V64H96a24,24,0,0,1,24,24V200A39.81,39.81,0,0,0,96,192Zm128,0H160a39.81,39.81,0,0,0-24,8V88a24,24,0,0,1,24-24h64Z"],
+    pen: ["M221.66,90.34,192,120,136,64l29.66-29.66a8,8,0,0,1,11.31,0L221.66,79A8,8,0,0,1,221.66,90.34Z", "M227.31,73.37,182.63,28.68a16,16,0,0,0-22.63,0L36.69,152A15.86,15.86,0,0,0,32,163.31V208a16,16,0,0,0,16,16H92.69A15.86,15.86,0,0,0,104,219.31L227.31,96a16,16,0,0,0,0-22.63ZM92.69,208H48V163.31l88-88L180.69,120ZM192,108.68,147.31,64l24-24L216,84.68Z"],
+    home: ["M216,120v96H152V152H104v64H40V120a8,8,0,0,1,2.34-5.66l80-80a8,8,0,0,1,11.32,0l80,80A8,8,0,0,1,216,120Z", "M219.31,108.68l-80-80a16,16,0,0,0-22.62,0l-80,80A15.87,15.87,0,0,0,32,120v96a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V160h32v56a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V120A15.87,15.87,0,0,0,219.31,108.68ZM208,208H160V152a8,8,0,0,0-8-8H104a8,8,0,0,0-8,8v56H48V120l80-80,80,80Z"],
+    pin: ["M229.66,98.34,172.39,155.8c11.46,22.93-1.72,45.86-10.11,57a8,8,0,0,1-12,.83L42.34,105.76A8,8,0,0,1,43,93.85c29.65-23.92,57.4-10,57.4-10l57.27-57.46a8,8,0,0,1,11.31,0L229.66,87A8,8,0,0,1,229.66,98.34Z", "M235.32,81.37,174.63,20.69a16,16,0,0,0-22.63,0L98.37,74.49c-10.66-3.34-35-7.37-60.4,13.14a16,16,0,0,0-1.29,23.78L85,159.71,42.34,202.34a8,8,0,0,0,11.32,11.32L96.29,171l48.29,48.29A16,16,0,0,0,155.9,224c.38,0,.75,0,1.13,0a15.93,15.93,0,0,0,11.64-6.33c19.64-26.1,17.75-47.32,13.19-60L235.33,104A16,16,0,0,0,235.32,81.37ZM224,92.69h0l-57.27,57.46a8,8,0,0,0-1.49,9.22c9.46,18.93-1.8,38.59-9.34,48.62L48,100.08c12.08-9.74,23.64-12.31,32.48-12.31A40.13,40.13,0,0,1,96.81,91a8,8,0,0,0,9.25-1.51L163.32,32,224,92.68Z"],
+    rocket: ["M184,120v61.65a8,8,0,0,1-2.34,5.65l-34.35,34.35a8,8,0,0,1-13.57-4.53L128,176ZM136,72H74.35a8,8,0,0,0-5.65,2.34L34.35,108.69a8,8,0,0,0,4.53,13.57L80,128ZM40,216c37.65,0,50.69-19.69,54.56-28.18L68.18,161.44C59.69,165.31,40,178.35,40,216Z", "M223.85,47.12a16,16,0,0,0-15-15c-12.58-.75-44.73.4-71.41,27.07L132.69,64H74.36A15.91,15.91,0,0,0,63,68.68L28.7,103a16,16,0,0,0,9.07,27.16l38.47,5.37,44.21,44.21,5.37,38.49a15.94,15.94,0,0,0,10.78,12.92,16.11,16.11,0,0,0,5.1.83A15.91,15.91,0,0,0,153,227.3L187.32,193A15.91,15.91,0,0,0,192,181.64V123.31l4.77-4.77C223.45,91.86,224.6,59.71,223.85,47.12ZM74.36,80h42.33L77.16,119.52,40,114.34Zm74.41-9.45a76.65,76.65,0,0,1,59.11-22.47,76.46,76.46,0,0,1-22.42,59.16L128,164.68,91.32,128ZM176,181.64,141.67,216l-5.19-37.17L176,139.31Zm-74.16,9.5C97.34,201,82.29,224,40,224a8,8,0,0,1-8-8c0-42.29,23-57.34,32.86-61.85a8,8,0,0,1,6.64,14.56c-6.43,2.93-20.62,12.36-23.12,38.91,26.55-2.5,36-16.69,38.91-23.12a8,8,0,1,1,14.56,6.64Z"],
+    news: ["M224,64V184a16,16,0,0,1-16,16H32a16,16,0,0,0,16-16V64a8,8,0,0,1,8-8H216A8,8,0,0,1,224,64Z", "M88,112a8,8,0,0,1,8-8h80a8,8,0,0,1,0,16H96A8,8,0,0,1,88,112Zm8,40h80a8,8,0,0,0,0-16H96a8,8,0,0,0,0,16ZM232,64V184a24,24,0,0,1-24,24H32A24,24,0,0,1,8,184.11V88a8,8,0,0,1,16,0v96a8,8,0,0,0,16,0V64A16,16,0,0,1,56,48H216A16,16,0,0,1,232,64Zm-16,0H56V184a23.84,23.84,0,0,1-1.37,8H208a8,8,0,0,0,8-8Z"],
+    download: ["M216,48V208H40V48A16,16,0,0,1,56,32H200A16,16,0,0,1,216,48Z", "M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z"],
+    upload: ["M216,48V208H40V48A16,16,0,0,1,56,32H200A16,16,0,0,1,216,48Z", "M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0ZM93.66,77.66,120,51.31V144a8,8,0,0,0,16,0V51.31l26.34,26.35a8,8,0,0,0,11.32-11.32l-40-40a8,8,0,0,0-11.32,0l-40,40A8,8,0,0,0,93.66,77.66Z"],
+    trash: ["M200,56V208a8,8,0,0,1-8,8H64a8,8,0,0,1-8-8V56Z", "M216,48H176V40a24,24,0,0,0-24-24H104A24,24,0,0,0,80,40v8H40a8,8,0,0,0,0,16h8V208a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V64h8a8,8,0,0,0,0-16ZM96,40a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8v8H96Zm96,168H64V64H192ZM112,104v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm48,0v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Z"],
+    cart: ["M224,64l-12.16,66.86A16,16,0,0,1,196.1,144H70.55L56,64Z", "M230.14,58.87A8,8,0,0,0,224,56H62.68L56.6,22.57A8,8,0,0,0,48.73,16H24a8,8,0,0,0,0,16h18L67.56,172.29a24,24,0,0,0,5.33,11.27,28,28,0,1,0,44.4,8.44h45.42A27.75,27.75,0,0,0,160,204a28,28,0,1,0,28-28H91.17a8,8,0,0,1-7.87-6.57L80.13,152h116a24,24,0,0,0,23.61-19.71l12.16-66.86A8,8,0,0,0,230.14,58.87ZM104,204a12,12,0,1,1-12-12A12,12,0,0,1,104,204Zm96,0a12,12,0,1,1-12-12A12,12,0,0,1,200,204Zm4-74.57A8,8,0,0,1,196.1,136H77.22L65.59,72H214.41Z"],
+    eye: ["M128,56C48,56,16,128,16,128s32,72,112,72,112-72,112-72S208,56,128,56Zm0,112a40,40,0,1,1,40-40A40,40,0,0,1,128,168Z", "M247.31,124.76c-.35-.79-8.82-19.58-27.65-38.41C194.57,61.26,162.88,48,128,48S61.43,61.26,36.34,86.35C17.51,105.18,9,124,8.69,124.76a8,8,0,0,0,0,6.5c.35.79,8.82,19.57,27.65,38.4C61.43,194.74,93.12,208,128,208s66.57-13.26,91.66-38.34c18.83-18.83,27.3-37.61,27.65-38.4A8,8,0,0,0,247.31,124.76ZM128,192c-30.78,0-57.67-11.19-79.93-33.25A133.47,133.47,0,0,1,25,128,133.33,133.33,0,0,1,48.07,97.25C70.33,75.19,97.22,64,128,64s57.67,11.19,79.93,33.25A133.46,133.46,0,0,1,231.05,128C223.84,141.46,192.43,192,128,192Zm0-112a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Z"],
+    school: ["M216,113.07v53.22a8,8,0,0,1-2,5.31c-11.3,12.59-38.9,36.4-86,36.4s-74.68-23.81-86-36.4a8,8,0,0,1-2-5.31V113.07L128,160Z", "M251.76,88.94l-120-64a8,8,0,0,0-7.52,0l-120,64a8,8,0,0,0,0,14.12L32,117.87v48.42a15.91,15.91,0,0,0,4.06,10.65C49.16,191.53,78.51,216,128,216a130,130,0,0,0,48-8.76V240a8,8,0,0,0,16,0V199.51a115.63,115.63,0,0,0,27.94-22.57A15.91,15.91,0,0,0,224,166.29V117.87l27.76-14.81a8,8,0,0,0,0-14.12ZM128,200c-43.27,0-68.72-21.14-80-33.71V126.4l76.24,40.66a8,8,0,0,0,7.52,0L176,143.47v46.34C163.4,195.69,147.52,200,128,200Zm80-33.75a97.83,97.83,0,0,1-16,14.25V134.93l16-8.53ZM188,118.94l-.22-.13-56-29.87a8,8,0,0,0-7.52,14.12L171,128l-43,22.93L25,96,128,41.07,231,96Z"],
+    building: ["M136,32V216H40V85.35a8,8,0,0,1,3.56-6.66l80-53.33A8,8,0,0,1,136,32Z", "M240,208H224V96a16,16,0,0,0-16-16H144V32a16,16,0,0,0-24.88-13.32L39.12,72A16,16,0,0,0,32,85.34V208H16a8,8,0,0,0,0,16H240a8,8,0,0,0,0-16ZM208,96V208H144V96ZM48,85.34,128,32V208H48ZM112,112v16a8,8,0,0,1-16,0V112a8,8,0,1,1,16,0Zm-32,0v16a8,8,0,0,1-16,0V112a8,8,0,1,1,16,0Zm0,56v16a8,8,0,0,1-16,0V168a8,8,0,0,1,16,0Zm32,0v16a8,8,0,0,1-16,0V168a8,8,0,0,1,16,0Z"],
+  };
+  const LOOP = "M20 12a8 8 0 1 1-3-6.2M20 3v5h-5"; // 진행바의 "되풀이" 화살표(그려지는 선)
+  // 덱에 쓰인 실제 앱 아이콘, 그림 파일, 이모지. build.mjs가 쓰인 것만 넣는다.
+  const ASSETS = JSON.parse(document.getElementById("assets-data").textContent);
+  // name: 기본 아이콘 이름, 앱 이름(muse), 그림 파일("./logo.png"), 글자 배지("letter:퍼")
+  const icon = (name, size, cls = "ic") => {
+    const letter = /^letter:(.)$/u.exec(name);
+    if (letter || ASSETS.icons[name]) {
+      // 색이 찬 네모라서 선 아이콘보다 조금 크게 놓아야 같은 비중으로 보인다.
+      const solid = !letter && (Boolean(ICONS[name]) || /[./].*\.svg$/i.test(name)); // 기본 아이콘의 입체 그림이나 직접 그린 SVG
+      const px = Math.round(size * (solid ? 1.2 : size < 40 ? 1 : size < 100 ? 1.38 : 1.12)) + "px";
+      const box = letter ? span("app letter", letter[1]) : document.createElement("img");
+      if (!letter) { box.className = solid ? "solid k-" + (ICONS[name] ? name : "own") : "app"; box.src = ASSETS.icons[name]; box.alt = ""; }
+      Object.assign(box.style, { width: px, height: px, fontSize: parseInt(px) * 0.52 + "px" });
+      cls.split(" ").filter((c) => c !== "ic").forEach((c) => box.classList.add(c));
+      return box;
+    }
+    const s = svg(256, 256, { width: size, height: size });
+    s.setAttribute("class", cls);
+    const [tone, line] = ICONS[name] || ICONS.doc;
+    s.append(path(tone, "tone"), path(line));
+    return s;
+  };
+
+  const isApp = (name) => Boolean(name) && !ICONS[name];
+  // 아이콘이 있으면 글자 앞에 붙인 한 줄을 만든다.
+  const withIcon = (cls, item, size) => {
+    if (!iconOf(item)) { const plain = el(cls); plain.append(labelOf(item)); return plain; }
+    const line = el(cls + " with-icon");
+    line.append(icon(iconOf(item), size), labelOf(item));
+    return line;
+  };
+
+  // 항목에 url이 있으면 누를 수 있는 글자로 만든다. 영상 주소는 ▶, 나머지는 ↗.
+  const urlOf = (v) => (v && typeof v === "object" ? v.url : undefined);
+  const labelOf = (item, text = textOf(item)) => {
+    const url = urlOf(item);
+    if (!url) return span("", text);
+    const a = external(url, text + (isVideo(item) ? " ▶\uFE0E" : " ↗"));
+    a.className = "item-link";
+    return a;
+  };
+
+  // 주소만으로 영상인지 알 수 없는 곳(Threads 등)은 항목에 "video": true를 쓴다.
+  const VIDEO_FILE = /\.(mp4|webm|mov|m4v)(\?|$)/i;
+  const isVideo = (item) => Boolean(item.video || youtubeId(item.url) || /vimeo\.com\/|tiktok\.com\//i.test(item.url) || VIDEO_FILE.test(item.url));
+  const SITES = { "threads.com": "Threads", "threads.net": "Threads", "instagram.com": "Instagram", "x.com": "X", "twitter.com": "X", "tiktok.com": "TikTok", "vimeo.com": "Vimeo", "youtube.com": "유튜브", "youtu.be": "유튜브", "linkedin.com": "LinkedIn", "facebook.com": "Facebook" };
+  const siteOf = (url) => {
+    try { const host = new URL(url).hostname.replace(/^(www|m)\./, ""); return SITES[host] || host; } catch (e) { return "링크"; }
+  };
+  // 발표자 메모: 시간과 "건너뛰기" 표시, 줄마다 한 문단, 주소는 누를 수 있는 링크로.
+  const noteNodes = (scene) => {
+    const plan = [scene.time, scene.optional && "시간이 밀리면 건너뛰기"].filter(Boolean).join(" · ");
+    const lines = [].concat(scene.note || []).flatMap((l) => String(l).split("\n")).filter((l) => l.trim());
+    const out = lines.map((line) => {
+      const p = document.createElement("p");
+      line.split(/(https?:\/\/[^\s<>"']*[^\s<>"'.,;:!?)\]])/).forEach((part, i) => p.append(i % 2 ? external(part, siteOf(part) + " ↗") : part));
+      return p;
+    });
+    if (plan) { const p = document.createElement("p"); p.className = "plan"; p.textContent = plan; out.unshift(p); }
+    return out;
+  };
+
+  // 유튜브 주소에서 영상 ID를 꺼낸다.
+  const youtubeId = (u) => {
+    const m = String(u).match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/);
+    return m ? m[1] : null;
+  };
+  // 시작 위치: 90 또는 "1:30"
+  const seconds = (t) => {
+    if (t === undefined || t === null || t === "") return 0;
+    if (typeof t === "number") return Math.max(0, Math.floor(t));
+    return String(t).split(":").reduce((acc, p) => acc * 60 + (Number(p) || 0), 0);
+  };
+  const external = (href, child) => {
+    const a = document.createElement("a");
+    a.href = href; a.target = "_blank"; a.rel = "noopener noreferrer";
+    if (typeof child === "string") a.textContent = child; else a.append(child);
+    return a;
+  };
+
+  // ---- 도식 틀. 각 함수는 슬라이드에 요소를 넣고, 마지막 단계 번호를 돌려준다. ----
+  const diagrams = {
+    title(slide, { sub, icon: name, icons } = {}) {
+      slide.classList.add("is-title"); { const w = document.createElement("img"); w.className = "world"; w.alt = ""; const n = [...slide.firstChild.textContent].length; slide.classList.toggle("long", n > 11); slide.classList.toggle("longer", n > 18); w.src = ASSETS.world; slide.append(w); }
+      const top = icons || (name ? [name] : []);
+      if (top.length) { const row = el("title-icons rv"); row.append(...top.map((n, i) => { const pic = icon(n, 104); pic.style.setProperty("--i", i); return pic; })); slide.append(at(row, 0)); }
+      if (!sub) return 0;
+      slide.append(at(el("sub rv", {}, sub), 1));
+      return 1;
+    },
+
+    compare(slide, { columns, rows, cells, badge }) {
+      const cardW = columns.length > 3 ? 260 : 300, gap = 40, cardY = 390, headH = 96;
+      const rowH = rows.length > 3 ? 96 : 116, labelW = 300;
+      const cardH = headH + 14 + rowH * rows.length + 12;
+      const total = labelW + 50 + columns.length * cardW + (columns.length - 1) * gap;
+      const labelX = (W - total) / 2 - 20, cardX = labelX + labelW + 50;
+      const rowY = (i) => cardY + headH + 14 + rowH * (i + 0.5);
+      const right = cardX + columns.length * (cardW + gap) - gap;
+
+      rows.forEach((label, i) => {
+        const row = at(el("row-label rv", { left: labelX, top: rowY(i) - 30, width: labelW }), 2 + i);
+        row.append(el("mono", {}, num(i)), el("txt", {}, label));
+        slide.append(row, at(el("dash grow", { left: labelX + labelW + 18, top: rowY(i) - 1, "--w": right - (labelX + labelW + 18) + "px" }), 2 + i));
+      });
+      columns.forEach((col, c) => {
+        const x = cardX + (cardW + gap) * c;
+        const card = at(el("card rv t" + (c % 4), { left: x, top: cardY, width: cardW, height: cardH }), 1, c * 0.08);
+        const head = el("col-head center fit");
+        if (iconOf(col)) head.append(icon(iconOf(col), 40));
+        head.append(labelOf(col));
+        card.append(head);
+        rows.forEach((_, i) => {
+          const value = cells && cells[i] ? cells[i][c] : "";
+          const mark = markOf(value);
+          const delay = 0.15 + c * 0.06;
+          if (value && !mark) {
+            card.append(at(el("cell-text center rv fit", { left: 10, top: rowY(i) - cardY - 28, width: cardW - 24, height: 56 }, value), 2 + i, delay));
+          } else {
+            const box = at(el("box rv " + ({ o: "yes", x: "no" }[mark] || ""), { left: cardW / 2 - 26, top: rowY(i) - cardY - 26 }), 2 + i, delay);
+            if (mark) {
+              const s = svg(24, 24, { left: 7, top: 7, width: 30, height: 30, strokeWidth: 3 });
+              s.append(at(drawable(path(MARKS[mark]), 44), 2 + i, delay + 0.2));
+              box.append(s);
+            }
+            card.append(box);
+          }
+        });
+        slide.append(card);
+        if (badge) slide.append(at(el("badge center rv", { left: x + cardW - 34, top: cardY - 26 }, badge), 2 + rows.length, c * 0.08));
+      });
+      // 좁은 화면에서는 같은 내용을 표 하나로 보여준다.
+      const make = (tag, ...kids) => { const n = document.createElement(tag); n.append(...kids); return n; };
+      const headRow = make("tr", make("td"), ...columns.map((col) =>
+        make("th", ...(iconOf(col) ? [icon(iconOf(col), 32)] : []), labelOf(col), ...(badge ? [" " + badge] : []))));
+      const body = rows.map((label, i) => make("tr", make("th", label), ...columns.map((_, c) => {
+        const value = cells && cells[i] ? cells[i][c] : "", mark = markOf(value);
+        if (value && !mark) return make("td", value);
+        const box = el("box");
+        if (mark) { const s = svg(24, 24, { strokeWidth: 3 }); s.append(path(MARKS[mark])); box.append(s); }
+        box.classList.add(...({ o: ["yes"], x: ["no"] }[mark] || [])); return make("td", box);
+      })));
+      const wrap = at(el("cmp only-page rv"), 1);
+      wrap.append(make("table", make("thead", headRow), make("tbody", ...body)));
+      slide.append(wrap);
+      return rows.length + (badge ? 2 : 1);
+    },
+
+    flow(slide, { nodes, caption }) {
+      const n = nodes.length, gap = n > 4 ? 80 : 110;
+      const withIcons = nodes.some(iconOf), withApps = nodes.some((v) => isApp(iconOf(v)));
+      const w = Math.min(300, (1600 - (n - 1) * gap) / n), h = withApps ? 236 : withIcons ? 204 : 150, y = withApps ? 480 : withIcons ? 496 : 520;
+      const x0 = (W - (n * w + (n - 1) * gap)) / 2;
+      nodes.forEach((item, i) => {
+        const x = x0 + (w + gap) * i;
+        const node = at(el("card node center rv fit t" + (i % 4), { left: x, top: y, width: w, height: h, fontSize: n > 4 ? 34 : 42 }), 1 + i, i ? 0.2 : 0);
+        node.append(el("mono", {}, num(i)));
+        if (iconOf(item)) node.append(icon(iconOf(item), 64));
+        node.append(labelOf(item));
+        if (i) slide.append(at(el("arrow grow", { left: x - gap + 18, top: y + h / 2 - 1, "--w": gap - 36 + "px" }), 1 + i));
+        slide.append(node);
+      });
+      if (!caption) return n;
+      slide.append(at(el("sub rv", { top: y + h + 56 }, caption), n + 1));
+      return n + 1;
+    },
+
+    card(slide, { title, titleIcon, lines, pill }) {
+      const w = 880, x = (W - w) / 2, y = 400;
+      const list = Array.isArray(lines) ? lines : [];
+      const count = Array.isArray(lines) ? lines.length : (lines || 5);
+      const h = 64 + 68 + count * 60 - 22; // 머리 + 위아래 여백 + 줄(38) + 줄 간격(22)
+      const card = at(el("card rv", { left: x, top: y, width: w, height: h }), 1);
+      const head = el("win-head");
+      head.append(document.createElement("i"), document.createElement("i"), document.createElement("i"));
+      if (titleIcon) head.append(icon(titleIcon, 38));
+      head.append(el("mono", {}, title || ""));
+      const body = el("win-body");
+      // 글자가 없으면 길이가 다른 막대로 "내용이 있다"는 것만 보여준다.
+      const pattern = [[26, 34, 18], [14, 30, 40], [30, 20, 22, 12], [10, 28, 34], [22, 36], [34, 14, 26]];
+      for (let i = 0; i < count; i++) {
+        let line;
+        if (list[i] !== undefined) line = withIcon("win-line rv fit", list[i], 36);
+        else {
+          line = el("bars rv", { height: 38, alignItems: "center" });
+          pattern[i % pattern.length].forEach((p) => { const b = document.createElement("b"); b.style.width = p + "%"; line.append(b); });
+        }
+        body.append(at(line, 2, i * 0.05));
+      }
+      card.append(head, body);
+      slide.append(card);
+      const bubble = el("pill rv", { left: x + w - 130, top: y + 40 });
+      if (pill) bubble.append(labelOf(pill));
+      if (pill) slide.append(at(bubble, 3));
+      return pill ? 3 : 2;
+    },
+
+    checklist(slide, { title, items }) {
+      const w = 1060, rowH = 116, x = (W - w) / 2, y = 410;
+      const h = 60 + rowH * items.length + 20;
+      const card = at(el("card rv", { left: x, top: y, width: w, height: h }), 1);
+      items.forEach((item, i) => {
+        const checked = typeof item === "object" && item.checked;
+        if (i) card.append(el("rule", { top: 60 + rowH * i - 8 }));
+        const row = at(el("check-row rv", { top: 60 + rowH * i + 18 }), 2 + i);
+        const box = el("box");
+        if (checked) {
+          const s = svg(24, 24, { left: 7, top: 7, width: 30, height: 30, strokeWidth: 3 });
+          s.append(at(drawable(path(MARKS.o), 26), 2 + i, 0.25));
+          box.append(s);
+        }
+        row.append(box);
+        if (iconOf(item)) row.append(icon(iconOf(item), 44));
+        const txt = el("txt fit");
+        txt.append(labelOf(item));
+        row.append(txt);
+        card.append(row);
+      });
+      slide.append(card);
+      if (title) slide.append(at(el("tag rv", { left: x + 40, top: y - 28 }, title), 1));
+      return 1 + items.length;
+    },
+
+    progress(slide, { items, loop }) {
+      const labelW = 580, trackW = 420, rowH = 110, loopW = loop ? 260 : 0;
+      const total = labelW + 40 + trackW + 24 + 90 + loopW;
+      const x = (W - total) / 2, y0 = 640 - (items.length * rowH) / 2;
+      items.forEach((item, i) => {
+        const y = y0 + rowH * i;
+        const pct = Math.max(0, Math.min(100, Number(item.percent) || 0));
+        const track = at(el("track rv", { left: x + labelW + 40, top: y + 30, width: trackW }), 1 + i);
+        track.append(at(el("fill grow", { "--w": pct + "%" }), 1 + i, 0.2));
+        slide.append(
+          at(el("card p-label center rv fit", { left: x, top: y, width: labelW, height: 84 }, item.label), 1 + i),
+          track,
+          at(el("pct mono rv", { left: x + labelW + 40 + trackW + 24, top: y + 26 }, pct + "%"), 1 + i));
+      });
+      if (!loop) return items.length;
+      const lx = x + total - 200, step = items.length + 1;
+      const s = svg(24, 24, { left: lx + 50, top: 560, width: 100, height: 100 });
+      s.append(at(drawable(path(LOOP), 62), step));
+      slide.append(s, at(el("loop-label rv", { left: lx, top: 680 }, loop), step, 0.2));
+      return step;
+    },
+
+    pair(slide, { left, right }) {
+      const most = Math.max((left.lines || []).length, (right.lines || []).length);
+      const iconH = left.icon || right.icon ? 76 : 0;
+      const w = 620, h = Math.max(220, 150 + iconH + most * 56 + 30), gap = 90, x0 = (W - (2 * w + gap)) / 2;
+      const y = Math.max(390, 640 - h / 2);
+      let steps = 2;
+      [left, right].forEach((side, i) => {
+        const x = x0 + (w + gap) * i;
+        const card = at(el("card rv side" + i + (side.invert ? " invert" : ""), { left: x, top: y, width: w, height: h }), 1 + i);
+        if (side.icon) card.append(icon(side.icon, 64, "ic pair-icon"));
+        else if (iconH) card.append(el("", { height: iconH - 2 }));
+        card.append(el("pair-title fit", {}, side.title));
+        const lines = el("pair-lines");
+        (side.lines || []).forEach((t) => lines.append(withIcon("", t, 39)));
+        card.append(lines);
+        slide.append(card);
+        if (side.badge) { steps = 3; slide.append(at(el("badge center rv side" + i, { left: x + w - 34, top: y - 26 }, side.badge), 3, i * 0.1)); }
+      });
+      return steps;
+    },
+
+    icons(slide, { items }) {
+      const n = items.length, cols = n <= 3 ? n : n === 4 ? 2 : 3, rows = Math.ceil(n / cols);
+      const cw = 340, ch = 250, x0 = (W - cols * cw) / 2, y0 = 650 - (rows * ch) / 2;
+      slide.style.setProperty("--cols", n % 3 === 0 || n === 5 ? 3 : 2);
+      items.forEach((item, i) => {
+        const cell = at(el("icon-cell rv t" + (i % 4), { left: x0 + cw * (i % cols) + 20, top: y0 + ch * Math.floor(i / cols) }), 1 + i);
+        const label = el("label fit");
+        label.append(labelOf(item, item.label));
+        cell.append(icon(item.icon, 120), label);
+        slide.append(cell);
+      });
+      return n;
+    },
+
+    cycle(slide, { nodes, center }) {
+      const n = nodes.length, cx = 960, cy = 650, rx = 410, ry = 190, w = 310, h = 108;
+      const pos = nodes.map((_, i) => {
+        const a = -Math.PI / 2 + (2 * Math.PI * i) / n;
+        return { x: cx + rx * Math.cos(a), y: cy + ry * Math.sin(a) };
+      });
+      // 두 상자 중심을 잇는 선을 상자 가장자리에서 조금 떨어진 곳까지만 그린다.
+      const edge = (from, to) => {
+        const dx = to.x - from.x, dy = to.y - from.y;
+        const t = Math.min((w / 2 + 16) / Math.abs(dx || 1e-6), (h / 2 + 16) / Math.abs(dy || 1e-6));
+        return { x: from.x + dx * t, y: from.y + dy * t };
+      };
+      const s = svg(W, 1080, { left: 0, top: 0 });
+      slide.append(s);
+      nodes.forEach((item, i) => {
+        const node = at(el("card node row center rv fit t" + (i % 4), { left: pos[i].x - w / 2, top: pos[i].y - h / 2, width: w, height: h, fontSize: 38 }), 1 + i, i ? 0.25 : 0);
+        if (iconOf(item)) node.append(icon(iconOf(item), 46));
+        node.append(labelOf(item));
+        slide.append(node);
+        // i번째 화살표는 i번 상자에서 다음 상자로 간다. 다음 상자가 나타날 때 함께 그려진다.
+        const a = edge(pos[i], pos[(i + 1) % n]), b = edge(pos[(i + 1) % n], pos[i]);
+        const len = Math.hypot(b.x - a.x, b.y - a.y), ang = Math.atan2(b.y - a.y, b.x - a.x);
+        const head = (d) => `${b.x - 16 * Math.cos(ang + d)} ${b.y - 16 * Math.sin(ang + d)}`;
+        const step = i + 2;
+        s.append(at(drawable(path(`M${a.x} ${a.y}L${b.x} ${b.y}`), len), step),
+                 at(path(`M${head(0.45)}L${b.x} ${b.y}L${head(-0.45)}`, "fade"), step));
+      });
+      if (center) slide.append(at(el("center mono rv", { position: "absolute", left: cx - 150, top: cy - 30, width: 300, height: 60, fontSize: 28 }, center), n + 1, 0.3));
+      const loop = at(el("loop-list only-page rv"), 1);
+      nodes.forEach((item, i) => {
+        const node = el("card node" + " t" + (i % 4));
+        node.append(el("mono", {}, num(i)));
+        if (iconOf(item)) node.append(icon(iconOf(item), 34));
+        node.append(labelOf(item));
+        if (i) loop.append(el("down", {}, "↓"));
+        loop.append(node);
+      });
+      loop.append(el("back mono", {}, "↺ " + (center || "처음으로")));
+      slide.append(loop);
+      return n + 1;
+    },
+
+    // 영상: 유튜브 주소 또는 영상 파일(deck.html 기준 경로나 주소).
+    video(slide, { src, start, caption, poster, thumb }) {
+      const w = 1000, h = 562, x = (W - w) / 2, y = 366;
+      const frame = at(el("media rv", { left: x, top: y, width: w, height: h }), 1);
+      const id = youtubeId(src), t = seconds(start);
+      if (id) {
+        const watch = `https://www.youtube.com/watch?v=${id}${t ? "&t=" + t + "s" : ""}`;
+        const inner = document.createElement("div");
+        const img = document.createElement("img");
+        img.src = poster || thumb || `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+        img.alt = "";
+        img.onerror = () => img.remove();
+        const play = el("play");
+        const tri = svg(24, 24, { width: 56, height: 56 });
+        tri.append(path("M7 4l13 8-13 8z"));
+        play.append(tri);
+        const hint = el("hint", {}, "누르면 새 창에서 재생 ↗");
+        inner.append(img, play, hint);
+        const cover = external(watch, inner);
+        cover.setAttribute("aria-label", "영상 재생");
+        frame.append(cover);
+        const link = at(el("media-link rv", { left: x, top: y - 40, width: w }), 1);
+        link.append(external(watch, "유튜브에서 열기 ↗"));
+        slide.append(frame, link);
+      } else if (/^https?:/.test(src) && !VIDEO_FILE.test(src)) {
+        // 다른 페이지 안에서 재생을 막는 곳(Threads, Instagram, X 등): 누르면 새 탭에서 연다.
+        const site = siteOf(src), inner = document.createElement("div"), play = el("play"), tri = svg(24, 24, { width: 56, height: 56 });
+        tri.append(path("M7 4l13 8-13 8z"));
+        play.append(tri);
+        if (poster) { const img = document.createElement("img"); img.src = poster; img.alt = ""; img.onerror = () => img.remove(); inner.append(img); }
+        else inner.append(el("site", {}, site));
+        inner.append(play, el("hint", {}, "누르면 새 창에서 재생 ↗"));
+        const cover = external(src, inner);
+        cover.setAttribute("aria-label", site + "에서 영상 보기");
+        frame.append(cover);
+        slide.append(frame);
+      } else {
+        const v = document.createElement("video");
+        v.src = src + (t ? "#t=" + t : "");
+        v.controls = true;
+        v.preload = "metadata";
+        v.playsInline = true;
+        if (poster) v.poster = poster;
+        frame.append(v);
+        slide.append(frame);
+      }
+      if (!caption) return 1;
+      slide.append(at(el("sub rv", { top: y + h + 22, fontSize: 32 }, caption), 2));
+      return 2;
+    },
+  };
+
+  // 출처: 글자, { label, url }, 또는 그 배열.
+  const addSource = (slide, source, title = "출처") => {
+    const list = [].concat(source).filter(Boolean).map((s) => (typeof s === "string" ? { label: s } : s));
+    if (!list.length) return;
+    const box = el("source" + (title === "출처" ? "" : " credit"));
+    const b = document.createElement("b");
+    b.textContent = title;
+    box.append(b);
+    list.forEach((s) => box.append(s.url ? external(s.url, s.label + " ↗") : span("", s.label)));
+    slide.append(box);
+  };
+
+  // ---- 슬라이드 만들기 ----
+  const slides = scenes.map((scene, index) => {
+    const theme = scene.theme || "paper";
+    const slide = el("slide theme-" + theme + " d-" + scene.diagram);
+    slide.dataset.n = num(index) + " / " + num(scenes.length - 1);
+    const head = at(el("headline rv"), 0);
+    head.append(span(/[?!.…]$/.test(scene.headline || "") || scene.emoji ? "" : "stop", scene.headline || ""));
+    slide.append(head);
+    const build = diagrams[scene.diagram];
+    const steps = build ? build(slide, scene.data || {}) : 0;
+    if (!build) console.warn("알 수 없는 도식:", scene.diagram);
+    if (scene.emoji && ASSETS.emoji[scene.emoji]) {
+      const e = document.createElement("img");
+      e.className = "emoji"; e.alt = ""; e.src = ASSETS.emoji[scene.emoji];
+      head.firstChild.append(e);
+    }
+    if (scene.source) addSource(slide, scene.source);
+    if (scene.credit) addSource(slide, scene.credit, "아이콘");
+    if (noteNodes(scene).length) {
+      const memo = document.createElement("details"), sum = document.createElement("summary");
+      memo.className = "memo only-page"; sum.textContent = "설명 보기";
+      memo.append(sum, ...noteNodes(scene));
+      slide.append(memo);
+    }
+    stage.insertBefore(slide, noteBox);
+    return { node: slide, steps, head, theme };
+  });
+
+  // 헤드라인이 길면 한 줄에 들어가도록 줄인다. 상자 안 글자(.fit)도 넘치면 조금 줄인다.
+  const fitText = () => slides.forEach(({ node, head }) => {
+    const hidden = !node.classList.contains("current");
+    if (hidden) node.style.display = "block";
+    head.style.fontSize = "";
+    const base = parseFloat(getComputedStyle(head).fontSize);
+    const ratio = 1600 / head.firstChild.offsetWidth;
+    if (ratio < 1) head.style.fontSize = Math.floor(base * ratio) + "px";
+    node.querySelectorAll(".fit").forEach((t) => {
+      // 처음 크기(인라인으로 준 값 포함)를 기억해 두고, 다시 잴 때는 그 값에서 시작한다.
+      if (t.dataset.size === undefined) t.dataset.size = t.style.fontSize;
+      else t.style.fontSize = t.dataset.size;
+      let size = parseFloat(getComputedStyle(t).fontSize);
+      const min = size * 0.72;
+      while ((t.scrollWidth > t.clientWidth + 1 || t.scrollHeight > t.clientHeight + 1) && size > min) {
+        size -= 1;
+        t.style.fontSize = size + "px";
+      }
+    });
+    if (hidden) node.style.display = "";
+  });
+
+  stage.addEventListener("animationend", (e) => {
+    if (e.target.classList.contains("on")) e.target.classList.add("shown");
+  });
+
+  // 다른 슬라이드로 가면 재생 중인 영상을 멈춘다.
+  const pauseMedia = (except) => slides.forEach(({ node }) => {
+    if (node === except) return;
+    node.querySelectorAll("video").forEach((v) => v.pause());
+  });
+
+  // 터치 화면의 아래쪽 칸: 발표자 메모와, 손가락으로 누를 수 있는 크기의 출처 링크.
+  const touchText = document.getElementById("touch-text");
+  const showTouchText = () => {
+    touchText.dataset.slide = cur;
+    touchText.scrollTop = 0;
+    touchText.textContent = "";
+    touchText.append(...noteNodes(scenes[cur]));
+    [].concat(scenes[cur].source || [], (scenes[cur].credit || []).map((c) => ({ ...c, kind: "아이콘" }))).forEach((src) => {
+      const url = typeof src === "object" && src.url, a = document.createElement(url ? "a" : "p");
+      a.textContent = (src.kind || "출처") + ": " + (typeof src === "object" ? src.label : src) + (url ? " ↗" : "");
+      if (url) { a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; }
+      touchText.append(a);
+    });
+  };
+
+  // ---- 스크롤 페이지(좁은 세로 화면) ----
+  const root = document.documentElement;
+  const isPage = () => root.classList.contains("is-page");
+  const paintPage = (node) => root.style.setProperty("--page-bg", getComputedStyle(node).getPropertyValue("--paper"));
+  let presenting = false; // 좁은 화면에서 "발표 화면"을 고른 상태
+  // 화면에 들어온 묶음부터 나타난다.
+  const seen = new IntersectionObserver((entries) => entries.forEach((entry) => {
+    if (!entry.isIntersecting) return;
+    seen.unobserve(entry.target);
+    [entry.target, ...entry.target.querySelectorAll("[data-step]")].forEach((n) => n.dataset.step !== undefined && n.classList.add("on"));
+  }), { rootMargin: "0px 0px -8% 0px" });
+  const setPage = (on) => {
+    if (on === isPage()) return;
+    if (on) {
+      root.classList.add("is-page");
+      root.classList.remove("is-rotated");
+      stage.className = "";
+      paintPage(slides[0].node);
+      slides.forEach(({ node }) => { node.classList.remove("instant"); [...node.children].forEach((n) => seen.observe(n)); });
+      if (cur) slides[cur].node.scrollIntoView();
+    } else {
+      // 보고 있던 장면에서 이어 간다.
+      const mid = innerHeight / 2;
+      const at = slides.findIndex(({ node }) => node.getBoundingClientRect().bottom > mid);
+      cur = at < 0 ? slides.length - 1 : at;
+      step = slides[cur].steps;
+      seen.disconnect();
+      root.classList.remove("is-page");
+      scrollTo(0, 0);
+      fitText();
+      render(true);
+    }
+  };
+
+  // ---- 이동 ----
+  let cur = 0, step = 0, notesOpen = false;
+  // instant: 움직임 없이 해당 단계의 최종 모습을 바로 그린다.
+  const render = (instant = false) => {
+    if (isPage()) return;
+    slides.forEach((s, i) => s.node.classList.toggle("current", i === cur));
+    const { node, theme } = slides[cur];
+    stage.className = "theme-" + theme;
+    pauseMedia(node);
+    paintPage(node);
+    node.classList.toggle("instant", instant);
+    node.querySelectorAll("[data-step]").forEach((n) => {
+      const on = Number(n.dataset.step) <= step;
+      n.classList.toggle("on", on);
+      if (!on) n.classList.remove("shown");
+      else if (instant && n.classList.contains("rv")) n.classList.add("shown");
+    });
+    page.textContent = num(cur) + " / " + num(slides.length - 1);
+    const memo = noteNodes(scenes[cur]);
+    if (noteBox.dataset.slide !== String(cur)) { noteBox.dataset.slide = cur; noteBox.replaceChildren(...memo); noteBox.scrollTop = 0; }
+    noteBox.classList.toggle("open", notesOpen && memo.length > 0);
+    if (touchText.dataset.slide !== String(cur)) showTouchText();
+    try { history.replaceState(null, "", "#" + (cur + 1) + "." + step); } catch (e) { /* 주소를 못 바꾸는 환경에서도 넘어가야 한다 */ }
+  };
+  const next = () => {
+    if (step < slides[cur].steps) step++;
+    else if (cur < slides.length - 1) { cur++; step = 0; }
+    render();
+  };
+  const prev = () => {
+    if (step > 0) step--;
+    else if (cur > 0) { cur--; step = slides[cur].steps; }
+    render(true);
+  };
+  const jump = (c, s) => { cur = c; step = Math.min(s, slides[c].steps); if (isPage()) slides[c].node.scrollIntoView(); else render(true); };
+
+  addEventListener("keydown", (e) => {
+    if (isPage() || e.metaKey || e.ctrlKey || e.altKey) return;
+    // 영상 조작 중이면 그쪽에 키를 넘긴다. 링크에서는 Enter만 링크의 것이다.
+    // 한글 입력 상태에서도 A, N, F가 눌리도록 글자 키는 자리(code)로 본다.
+    const k = /^Key[ANF]$/.test(e.code) ? e.code[3].toLowerCase() : e.key;
+    if (e.target.closest && (e.target.closest("video") || (k === "Enter" && e.target.closest("a")))) return;
+    if (["ArrowRight", " ", "PageDown", "Enter"].includes(k)) { e.preventDefault(); next(); }
+    else if (["ArrowLeft", "PageUp", "Backspace"].includes(k)) { e.preventDefault(); prev(); }
+    else if (k === "a" || k === "A") jump(cur, slides[cur].steps);
+    else if (k === "n" || k === "N") { notesOpen = !notesOpen; render(true); }
+    else if (k === "f" || k === "F") document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen?.().catch(() => {});
+    else if (k === "Home") jump(0, 0);
+    else if (k === "End") jump(slides.length - 1, slides[slides.length - 1].steps);
+  });
+  // 링크를 마우스로 누르고 돌아왔을 때 Enter가 링크를 다시 열지 않게 초점을 뗀다.
+  document.addEventListener("click", (e) => { const a = e.detail && e.target.closest("a"); if (a) a.blur(); });
+  // 글자를 드래그해 선택하는 중이나 링크·영상·출처를 누를 때는 넘어가지 않는다.
+  stage.addEventListener("click", (e) => {
+    if (isPage() || e.target.closest("a, video, iframe, .media, .source, #note")) return;
+    if (swiped) { swiped = false; return; }
+    if (!String(getSelection())) next();
+  });
+
+  // 터치: 왼쪽으로 밀면 다음, 오른쪽으로 밀면 이전. "크게"는 슬라이드를 90도 돌려 세로 화면을 꽉 채운다.
+  let swiped = false, from = null;
+  stage.addEventListener("touchstart", (e) => {
+    swiped = false;
+    from = !isPage() && e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null;
+  }, { passive: true });
+  stage.addEventListener("touchend", (e) => {
+    if (!from) return;
+    const dx = e.changedTouches[0].clientX - from[0], dy = e.changedTouches[0].clientY - from[1];
+    const [along, across] = root.classList.contains("is-rotated") && root.classList.contains("is-portrait") ? [dy, dx] : [dx, dy];
+    from = null;
+    if (Math.abs(along) < 40 || Math.abs(along) < Math.abs(across)) return;
+    swiped = true;
+    setTimeout(() => (swiped = false), 400);
+    along < 0 ? next() : prev();
+  }, { passive: true });
+  document.getElementById("t-prev").addEventListener("click", () => prev());
+  document.getElementById("t-next").addEventListener("click", () => next());
+  document.getElementById("t-page").addEventListener("click", () => { presenting = false; fit(); });
+  document.getElementById("present").addEventListener("click", () => { presenting = true; fit(); });
+  document.getElementById("t-big").addEventListener("click", () => { root.classList.add("is-rotated"); fit(); });
+  document.getElementById("unrotate").addEventListener("click", () => { root.classList.remove("is-rotated"); fit(); });
+
+  // 발표 중 마우스를 3초 동안 움직이지 않으면 커서를 숨긴다.
+  let idle;
+  addEventListener("mousemove", () => {
+    root.classList.remove("is-idle");
+    clearTimeout(idle);
+    idle = setTimeout(() => root.classList.add("is-idle"), 3000);
+  });
+
+  const fit = () => {
+    const vw = root.clientWidth, vh = root.clientHeight;
+    const portrait = vh > vw, narrow = portrait && vw < 820;
+    root.classList.toggle("is-touch", narrow || matchMedia("(pointer: coarse)").matches);
+    setPage(narrow && !presenting);
+    if (isPage()) return;
+    root.classList.toggle("is-portrait", portrait);
+    stage.style.top = "";
+    stage.style.setProperty("--ix", "0px");
+    stage.style.setProperty("--iy", "0px");
+    if (portrait && root.classList.contains("is-touch")) {
+      if (root.classList.contains("is-rotated")) {
+        const s = Math.min(vh / W, vw / 1080);
+        stage.style.transform = `rotate(90deg) scale(${s}) translate(-50%, -50%)`;
+        return;
+      }
+      const s = vw / W;
+      stage.style.top = (1080 * s) / 2 + "px";
+      stage.style.transform = `scale(${s}) translate(-50%, -50%)`;
+      document.getElementById("touch").style.top = 1080 * s + "px";
+      return;
+    }
+    // 내용이 있는 가운데 1700x960만 창에 맞춘다. 빈 가장자리는 창 비율에 따라 잘리거나 늘어나고,
+    // 출처와 쪽수는 실제 창 모서리를 따라간다(--ix, --iy는 무대 모서리에서 창 모서리까지의 거리).
+    const s = Math.min(vw / 1700, vh / 960), midY = 590;
+    stage.style.transform = `scale(${s}) translate(-50%, ${-midY}px)`;
+    stage.style.setProperty("--ix", (W - vw / s) / 2 + "px");
+    stage.style.setProperty("--iy", 1080 - midY - vh / s / 2 + "px");
+  };
+  addEventListener("resize", fit);
+
+  // 주소 끝의 #슬라이드.단계 로 특정 화면을 연다. 단계에 큰 수(예: #3.99)를 쓰면 그 슬라이드의 최종 모습이다.
+  const readHash = () => {
+    const m = location.hash.match(/^#(\d+)(?:\.(\d+))?$/);
+    if (!m) return false;
+    cur = Math.min(Math.max(Number(m[1]) - 1, 0), slides.length - 1);
+    step = Math.min(Number(m[2] || 0), slides[cur].steps);
+    return step > 0;
+  };
+  addEventListener("hashchange", () => { if (readHash() || !isPage()) render(true); if (isPage()) slides[cur].node.scrollIntoView(); });
+
+  // 인쇄할 때는 모든 슬라이드의 모든 요소를 최종 상태로 만든다.
+  addEventListener("beforeprint", () => {
+    document.body.classList.add("printing");
+    document.querySelectorAll("[data-step]").forEach((n) => {
+      n.classList.add("on");
+      if (n.classList.contains("rv")) n.classList.add("shown");
+    });
+  });
+  addEventListener("afterprint", () => {
+    document.body.classList.remove("printing");
+    document.querySelectorAll("[data-step]").forEach((n) => n.classList.remove("on", "shown"));
+    if (isPage()) slides.forEach(({ node }) => [...node.children].forEach((n) => seen.observe(n)));
+    render(true);
+  });
+
+  // 검수용: 콘솔이나 자동화 도구에서 상태를 읽을 수 있게 한다.
+  window.deck = { slides: slides.map((s) => s.steps), jump, next, prev };
+
+  const deepLink = readHash();
+  fit();
+  document.fonts.ready.then(() => { if (!isPage()) fitText(); render(deepLink); });
+})();
+</script>
+
+<!-- 발표 도구: 돋보기와 펜 -->
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id), NS = "http://www.w3.org/2000/svg";
+  const root = document.documentElement, stage = $("stage"), tools = $("tools"), lens = $("lens"), view = lens.firstElementChild, pad = $("pad"), panel = tools.firstElementChild;
+  const glyph = (d) => `<svg viewBox="0 0 256 256" aria-hidden="true"><path d="${d}"/></svg>`;
+  $("t-lens").innerHTML = glyph("M229.66,218.34,179.6,168.28a88.21,88.21,0,1,0-11.32,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z");
+  $("t-pen").innerHTML = glyph("M227.31,73.37,182.63,28.68a16,16,0,0,0-22.63,0L36.69,152A15.86,15.86,0,0,0,32,163.31V208a16,16,0,0,0,16,16H92.69A15.86,15.86,0,0,0,104,219.31L227.31,96a16,16,0,0,0,0-22.63ZM92.69,208H48V163.31l88-88L180.69,120ZM192,108.68,147.31,64l24-24L216,84.68Z");
+  const PENS = [["빨강", "#F0372B"], ["파랑", "#1F63FF"], ["형광펜", "#FFC400", "wide"]];
+  const stroked = (d) => `<svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:2.2" aria-hidden="true"><path d="${d}"/></svg>`;
+  panel.innerHTML = PENS.map(([n, c, w]) => `<button type="button" role="radio" aria-label="${n}" title="${n}" style="--c:${c}"><span class="dot ${w || ""}"></span></button>`).join("")
+    + `<span class="bar"></span><button type="button" id="p-undo" aria-label="한 획 지우기" title="한 획 지우기 (Z)">${stroked("M8 5L3 10l5 5M3 10h11a6 6 0 0 1 0 12h-3")}</button><button type="button" id="p-clear" aria-label="이 장 모두 지우기" title="이 장 모두 지우기 (X)">${stroked("M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6")}</button>`;
+  const dots = [...panel.querySelectorAll('[role="radio"]')];
+
+  let mode = "", pen = 0, zoom = 1.8, at = null, path = null, pts = [];
+  const slide = () => stage.querySelector(".slide.current");
+  const ink = () => slide()?.querySelector("svg.ink");
+  const scale = () => stage.getBoundingClientRect().width / 1920;
+
+  // ---- 돋보기: 지금 화면을 복제해 원 안에서 크게 그린다. 글자가 흐려지지 않는다. ----
+  const copy = () => {
+    if (mode !== "lens" || !slide()) { view.replaceChildren(); return; }
+    const s = stage.cloneNode(false), now = slide().cloneNode(true);
+    now.classList.add("instant");
+    now.querySelectorAll(".rv.on").forEach((n) => n.classList.add("shown"));
+    s.append(now, ...["note", "page"].map((id) => $(id).cloneNode(true)));
+    view.replaceChildren(s);
+  };
+  const place = () => {
+    const show = mode === "lens" && at && !at.over;
+    lens.classList.toggle("on", !!show);
+    root.classList.toggle("has-lens", !!show);
+    if (!show) return;
+    const d = Math.round(Math.min(innerWidth, innerHeight) * 0.5), r = d / 2 - 6;
+    lens.style.setProperty("--d", d);
+    lens.style.transform = `translate(${at.x - d / 2}px, ${at.y - d / 2}px)`;
+    view.style.width = innerWidth + "px";
+    view.style.height = innerHeight + "px";
+    view.style.transform = `translate(${r - at.x * zoom}px, ${r - at.y * zoom}px) scale(${zoom})`;
+  };
+  const refresh = () => {
+    const n = ink()?.childElementCount || 0;
+    $("p-undo").disabled = $("p-clear").disabled = !n;
+    dots.forEach((b, i) => b.setAttribute("aria-checked", i === pen));
+  };
+  const set = (m) => {
+    mode = m; path = null;
+    tools.classList.toggle("lens", m === "lens");
+    tools.classList.toggle("pen", m === "pen");
+    $("t-lens").setAttribute("aria-pressed", m === "lens");
+    $("t-pen").setAttribute("aria-pressed", m === "pen");
+    pad.classList.toggle("on", m === "pen");
+    const [, c, w] = PENS[pen], h = w ? 26 : 12;
+    pad.style.cursor = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="${NS}" width="32" height="32"><circle cx="16" cy="16" r="${h / 2}" fill="${c}" fill-opacity="${w ? 0.6 : 1}" stroke="white" stroke-width="2"/></svg>`)}") 16 16, crosshair`;
+    refresh(); copy(); place();
+  };
+  const toggle = (m) => set(mode === m ? "" : m);
+
+  // 눌러서 켜고 끈다. 돋보기를 누른 채 화면으로 끌면 떼는 순간 꺼진다.
+  let held = null;
+  $("t-lens").addEventListener("pointerdown", (e) => { if (e.button) return; e.preventDefault(); held = { was: mode, moved: false }; try { e.target.releasePointerCapture(e.pointerId); } catch { /* 마우스는 잡혀 있지 않다 */ } if (mode !== "lens") set("lens"); });
+  addEventListener("pointermove", (e) => {
+    at = { x: e.clientX, y: e.clientY, over: !!document.elementFromPoint(e.clientX, e.clientY)?.closest("#tools, #help") };
+    if (held && !at.over) held.moved = true;
+    place();
+  });
+  const release = () => { if (!held) return; if (held.moved || held.was === "lens") set(""); held = null; };
+  addEventListener("pointerup", release);
+  addEventListener("pointercancel", release);
+  document.addEventListener("pointerleave", () => { at = null; place(); });
+  $("t-lens").addEventListener("click", (e) => { if (!e.detail) toggle("lens"); });
+  $("t-pen").addEventListener("click", () => toggle("pen"));
+  tools.addEventListener("click", (e) => { if (e.detail) e.target.closest("button")?.blur(); });
+  addEventListener("wheel", (e) => {
+    if (mode !== "lens") return;
+    e.preventDefault();
+    zoom = Math.min(4, Math.max(1.4, zoom * Math.exp(-e.deltaY * 0.002)));
+    place();
+  }, { passive: false });
+
+  // ---- 펜 ----
+  dots.forEach((b, i) => b.addEventListener("click", () => { pen = i; set("pen"); }));
+  const undo = () => { ink()?.lastElementChild?.remove(); refresh(); };
+  $("p-undo").addEventListener("click", undo);
+  $("p-clear").addEventListener("click", () => { ink()?.replaceChildren(); refresh(); });
+  const point = (e) => { const b = stage.getBoundingClientRect(), s = scale(); return [(e.clientX - b.left) / s, (e.clientY - b.top) / s]; };
+  const line = () => {
+    const f = (p) => p.map((n) => n.toFixed(1)).join(" "), mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    if (pts.length < 2) return `M${f(pts[0])}l0.1 0`;
+    let d = `M${f(pts[0])}`;
+    for (let i = 1; i < pts.length - 1; i++) d += `Q${f(pts[i])} ${f(mid(pts[i], pts[i + 1]))}`;
+    return d + `L${f(pts.at(-1))}`;
+  };
+  pad.addEventListener("pointerdown", (e) => {
+    if (e.button || path || !slide()) return;
+    pad.setPointerCapture(e.pointerId);
+    let box = ink();
+    if (!box) { box = document.createElementNS(NS, "svg"); box.setAttribute("class", "ink"); box.setAttribute("viewBox", "0 0 1920 1080"); slide().append(box); }
+    const [, c, w] = PENS[pen];
+    path = document.createElementNS(NS, "path");
+    path.style.setProperty("--c", c);
+    if (w) path.setAttribute("class", w);
+    pts = [point(e)];
+    path.setAttribute("d", line());
+    box.append(path);
+    refresh();
+  });
+  pad.addEventListener("pointermove", (e) => {
+    if (!path) return;
+    const all = e.getCoalescedEvents?.() || [];
+    (all.length ? all : [e]).forEach((c) => {
+      const p = point(c), q = pts.at(-1);
+      if (Math.hypot(p[0] - q[0], p[1] - q[1]) > 2) pts.push(p);
+    });
+    path.setAttribute("d", line());
+  });
+  ["pointerup", "pointercancel"].forEach((t) => pad.addEventListener(t, () => { path = null; }));
+
+  // ---- 단축키 안내 ----
+  const help = $("help"), keys = $("keys");
+  const showKeys = (on) => { keys.hidden = !on; help.classList.toggle("open", on); $("t-help").setAttribute("aria-expanded", on); };
+  $("t-help").addEventListener("click", (e) => { showKeys(keys.hidden); if (e.detail) e.currentTarget.blur(); });
+  // 안내 바깥을 누르면 닫기만 하고 슬라이드는 넘기지 않는다.
+  addEventListener("click", (e) => { if (!keys.hidden && !help.contains(e.target)) { e.stopPropagation(); e.preventDefault(); showKeys(false); } }, true);
+
+  // 한글 입력 상태에서도 눌리도록 글자가 아니라 키 자리(code)로 본다.
+  addEventListener("keydown", (e) => {
+    if (root.classList.contains("is-page") || e.altKey) return;
+    if (e.code === "KeyZ" && mode === "pen") { e.preventDefault(); undo(); return; }
+    if (e.metaKey || e.ctrlKey) return;
+    if (e.code === "KeyI") showKeys(keys.hidden);
+    else if (e.code === "KeyM") toggle("lens");
+    else if (e.code === "KeyP") toggle("pen");
+    else if (e.code === "KeyX" && mode === "pen") $("p-clear").click();
+    else if (e.key === "Escape") { showKeys(false); set(""); }
+  });
+
+  // 장면이나 단계가 바뀌면 돋보기 안의 그림과 도구 색을 맞춘다.
+  let queued = 0;
+  const sync = () => { queued = 0; tools.className = [stage.className, mode].join(" "); help.className = [stage.className, keys.hidden ? "" : "open"].join(" "); lens.className = [stage.className, lens.classList.contains("on") ? "on" : ""].join(" "); refresh(); copy(); };
+  new MutationObserver(() => { path && !path.isConnected && (path = null); queued ||= requestAnimationFrame(sync); }).observe(stage, { subtree: true, attributes: true, attributeFilter: ["class"], childList: true });
+  const size = () => { root.style.setProperty("--s", scale()); copy(); place(); };
+  addEventListener("resize", size);
+  size(); set(""); sync();
+})();
+</script>
+</body>
+</html>

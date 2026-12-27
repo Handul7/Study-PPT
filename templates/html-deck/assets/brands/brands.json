@@ -1,0 +1,629 @@
+{
+  "muse": {
+    "label": "뮤즈",
+    "app": "Meta Muse",
+    "seller": "Meta Platforms, Inc.",
+    "url": "https://apps.apple.com/kr/app/id6760173601",
+    "aka": [
+      "Muse",
+      "뮤즈",
+      "Meta Muse"
+    ]
+  },
+  "pickle": {
+    "label": "피클",
+    "app": "피클: 나만의 AI 에이전트",
+    "seller": "Pickle, Inc.",
+    "url": "https://apps.apple.com/kr/app/id6795790129",
+    "aka": [
+      "피클"
+    ]
+  },
+  "bird": {
+    "label": "네이버 버드",
+    "app": "버드 - AI 얼리버드",
+    "seller": "NAVER Corp.",
+    "url": "https://apps.apple.com/kr/app/id6838129845",
+    "aka": [
+      "네이버 버드"
+    ]
+  },
+  "duet": {
+    "label": "클로드 듀엣",
+    "app": "Claude Duet by Anthropic",
+    "seller": "Anthropic PBC",
+    "url": "https://apps.apple.com/kr/app/id6803276000",
+    "aka": [
+      "Claude Duet",
+      "클로드 듀엣",
+      "클로드듀엣"
+    ]
+  },
+  "chatgpt": {
+    "label": "ChatGPT",
+    "app": "ChatGPT",
+    "seller": "OpenAI OpCo, LLC",
+    "url": "https://apps.apple.com/kr/app/id6448311069",
+    "aka": [
+      "ChatGPT",
+      "챗GPT",
+      "챗지피티",
+      "닷츠"
+    ]
+  },
+  "claude": {
+    "label": "Claude",
+    "app": "Claude by Anthropic",
+    "seller": "Anthropic PBC",
+    "url": "https://apps.apple.com/kr/app/id6473753684",
+    "aka": [
+      "Claude",
+      "클로드"
+    ]
+  },
+  "gemini": {
+    "label": "Gemini",
+    "app": "Google Gemini",
+    "seller": "Google LLC",
+    "url": "https://apps.apple.com/kr/app/id6477489729",
+    "aka": [
+      "Gemini",
+      "제미나이",
+      "제미니"
+    ]
+  },
+  "perplexity": {
+    "label": "Perplexity",
+    "app": "Perplexity - 무엇이든 물어보세요",
+    "seller": "Perplexity AI Inc.",
+    "url": "https://apps.apple.com/kr/app/id1668000334",
+    "aka": [
+      "Perplexity",
+      "퍼플렉시티"
+    ]
+  },
+  "copilot": {
+    "label": "Copilot",
+    "app": "Microsoft Copilot",
+    "seller": "Microsoft Corporation",
+    "url": "https://apps.apple.com/kr/app/id541164041",
+    "aka": [
+      "Copilot",
+      "코파일럿"
+    ]
+  },
+  "grok": {
+    "label": "Grok",
+    "app": "Grok",
+    "seller": "X Corp.",
+    "url": "https://apps.apple.com/kr/app/id6670324846",
+    "aka": [
+      "Grok",
+      "그록"
+    ]
+  },
+  "deepseek": {
+    "label": "DeepSeek",
+    "app": "DeepSeek - AI 어시스턴트",
+    "seller": "Hangzhou DeepSeek Artificial Intelligence Co., Ltd",
+    "url": "https://apps.apple.com/kr/app/id6737597349",
+    "aka": [
+      "DeepSeek",
+      "딥시크"
+    ]
+  },
+  "youtube": {
+    "label": "YouTube",
+    "app": "YouTube",
+    "seller": "Google LLC",
+    "url": "https://apps.apple.com/kr/app/id544007664",
+    "aka": [
+      "YouTube",
+      "유튜브"
+    ]
+  },
+  "kakaotalk": {
+    "label": "카카오톡",
+    "app": "카카오톡 KakaoTalk",
+    "seller": "Kakao Corp.",
+    "url": "https://apps.apple.com/kr/app/id362057947",
+    "aka": [
+      "카카오톡",
+      "카톡"
+    ]
+  },
+  "naver": {
+    "label": "네이버",
+    "app": "네이버 - NAVER",
+    "seller": "NAVER Corp.",
+    "url": "https://apps.apple.com/kr/app/id393499958",
+    "aka": [
+      "네이버"
+    ]
+  },
+  "navermap": {
+    "label": "네이버 지도",
+    "app": "네이버지도 - 장소의 발견과 예약, 내비게이션",
+    "seller": "NAVER Corp.",
+    "url": "https://apps.apple.com/kr/app/id311867728",
+    "aka": [
+      "네이버 지도",
+      "네이버지도"
+    ]
+  },
+  "google": {
+    "label": "Google",
+    "app": "Google",
+    "seller": "Google LLC",
+    "url": "https://apps.apple.com/kr/app/id284815942",
+    "aka": [
+      "Google",
+      "구글"
+    ]
+  },
+  "gmail": {
+    "label": "Gmail",
+    "app": "Gmail: Google이 제공하는 이메일",
+    "seller": "Google LLC",
+    "url": "https://apps.apple.com/kr/app/id422689480",
+    "aka": [
+      "Gmail",
+      "지메일"
+    ]
+  },
+  "googlecalendar": {
+    "label": "Google 캘린더",
+    "app": "Google 캘린더: 일정을 정리하세요",
+    "seller": "Google LLC",
+    "url": "https://apps.apple.com/kr/app/id909319292",
+    "aka": [
+      "Google 캘린더",
+      "구글 캘린더"
+    ]
+  },
+  "googledrive": {
+    "label": "Google 드라이브",
+    "app": "Google 드라이브 – 안전한 온라인 파일 저장공간",
+    "seller": "Google LLC",
+    "url": "https://apps.apple.com/kr/app/id507874739",
+    "aka": [
+      "Google 드라이브",
+      "구글 드라이브"
+    ]
+  },
+  "instagram": {
+    "label": "Instagram",
+    "app": "Instagram",
+    "seller": "Instagram, Inc.",
+    "url": "https://apps.apple.com/kr/app/id389801252",
+    "aka": [
+      "Instagram",
+      "인스타그램"
+    ]
+  },
+  "threads": {
+    "label": "Threads",
+    "app": "Threads",
+    "seller": "Instagram, Inc.",
+    "url": "https://apps.apple.com/kr/app/id6446901002",
+    "aka": [
+      "스레드"
+    ]
+  },
+  "facebook": {
+    "label": "Facebook",
+    "app": "Facebook",
+    "seller": "Meta Platforms, Inc.",
+    "url": "https://apps.apple.com/kr/app/id284882215",
+    "aka": [
+      "Facebook",
+      "페이스북"
+    ]
+  },
+  "whatsapp": {
+    "label": "WhatsApp",
+    "app": "WhatsApp",
+    "seller": "WhatsApp Inc.",
+    "url": "https://apps.apple.com/kr/app/id310633997",
+    "aka": [
+      "WhatsApp",
+      "왓츠앱"
+    ]
+  },
+  "x": {
+    "label": "X",
+    "app": "X",
+    "seller": "X Corp.",
+    "url": "https://apps.apple.com/kr/app/id333903271",
+    "aka": []
+  },
+  "tiktok": {
+    "label": "TikTok",
+    "app": "TikTok 틱톡",
+    "seller": "TIKTOK PTE. LTD.",
+    "url": "https://apps.apple.com/kr/app/id1235601864",
+    "aka": [
+      "TikTok",
+      "틱톡"
+    ]
+  },
+  "notion": {
+    "label": "Notion",
+    "app": "Notion: 메모, 작업, AI",
+    "seller": "Notion Labs, Incorporated",
+    "url": "https://apps.apple.com/kr/app/id1232780281",
+    "aka": [
+      "Notion",
+      "노션"
+    ]
+  },
+  "slack": {
+    "label": "Slack",
+    "app": "Slack",
+    "seller": "SLACK TECHNOLOGIES L.L.C.",
+    "url": "https://apps.apple.com/kr/app/id618783545",
+    "aka": [
+      "Slack",
+      "슬랙"
+    ]
+  },
+  "github": {
+    "label": "GitHub",
+    "app": "GitHub",
+    "seller": "GitHub",
+    "url": "https://apps.apple.com/kr/app/id1477376905",
+    "aka": [
+      "GitHub",
+      "깃허브"
+    ]
+  },
+  "teams": {
+    "label": "Microsoft Teams",
+    "app": "Microsoft Teams",
+    "seller": "Microsoft Corporation",
+    "url": "https://apps.apple.com/kr/app/id1113153706",
+    "aka": [
+      "Microsoft Teams"
+    ]
+  },
+  "zoom": {
+    "label": "Zoom",
+    "app": "Zoom Workplace",
+    "seller": "Zoom Communications, Inc.",
+    "url": "https://apps.apple.com/kr/app/id546505307",
+    "aka": []
+  },
+  "discord": {
+    "label": "Discord",
+    "app": "Discord - 대화, 플레이, 어울리기",
+    "seller": "Discord Inc.",
+    "url": "https://apps.apple.com/kr/app/id985746746",
+    "aka": [
+      "Discord",
+      "디스코드"
+    ]
+  },
+  "telegram": {
+    "label": "Telegram",
+    "app": "Telegram Messenger",
+    "seller": "Telegram FZ-LLC",
+    "url": "https://apps.apple.com/kr/app/id686449807",
+    "aka": [
+      "Telegram",
+      "텔레그램"
+    ]
+  },
+  "figma": {
+    "label": "Figma",
+    "app": "Figma",
+    "seller": "Figma, Inc.",
+    "url": "https://apps.apple.com/kr/app/id1152747299",
+    "aka": [
+      "Figma",
+      "피그마"
+    ]
+  },
+  "canva": {
+    "label": "Canva",
+    "app": "Canva(캔바): 디자인, 사진편집, 동영상 편집",
+    "seller": "Canva Pty Ltd",
+    "url": "https://apps.apple.com/kr/app/id897446215",
+    "aka": [
+      "Canva",
+      "캔바"
+    ]
+  },
+  "obsidian": {
+    "label": "Obsidian",
+    "app": "Obsidian - Connected Notes",
+    "seller": "Dynalist Inc.",
+    "url": "https://apps.apple.com/kr/app/id1557175442",
+    "aka": [
+      "Obsidian",
+      "옵시디언"
+    ]
+  },
+  "coupang": {
+    "label": "쿠팡",
+    "app": "쿠팡(Coupang)-모바일 쇼핑",
+    "seller": "Coupang Corp.",
+    "url": "https://apps.apple.com/kr/app/id454434967",
+    "aka": [
+      "쿠팡"
+    ]
+  },
+  "musinsa": {
+    "label": "무신사",
+    "app": "온라인 패션 스토어 무신사",
+    "seller": "MUSINSA Co.,Ltd",
+    "url": "https://apps.apple.com/kr/app/id1003139529",
+    "aka": [
+      "무신사"
+    ]
+  },
+  "korail": {
+    "label": "코레일+",
+    "app": "코레일+",
+    "seller": "Korea Railroad Corporation",
+    "url": "https://apps.apple.com/kr/app/id1000558562",
+    "aka": [
+      "코레일"
+    ]
+  },
+  "suno": {
+    "label": "Suno",
+    "app": "Suno - AI 노래·음악 만들기",
+    "seller": "Suno Inc.",
+    "url": "https://apps.apple.com/kr/app/id6480136315",
+    "aka": [
+      "Suno",
+      "수노"
+    ]
+  },
+  "notebooklm": {
+    "label": "NotebookLM",
+    "app": "Gemini Notebook",
+    "seller": "Google LLC",
+    "url": "https://apps.apple.com/kr/app/id6737527615",
+    "aka": [
+      "NotebookLM",
+      "노트북LM",
+      "Gemini Notebook"
+    ]
+  },
+  "elevenlabs": {
+    "label": "ElevenLabs",
+    "app": "ElevenLabs: AI Voice Generator",
+    "seller": "Eleven Labs Inc.",
+    "url": "https://apps.apple.com/kr/app/id6743162587",
+    "aka": [
+      "ElevenLabs",
+      "일레븐랩스"
+    ]
+  },
+  "genspark": {
+    "label": "Genspark",
+    "app": "젠스파크 AI 워크스페이스",
+    "seller": "genspark inc",
+    "url": "https://apps.apple.com/kr/app/id6739554054",
+    "aka": [
+      "Genspark",
+      "젠스파크"
+    ]
+  },
+  "manus": {
+    "label": "Manus",
+    "app": "Manus AI (마누스) - 범용 AI 에이전트",
+    "seller": "BUTTERFLY EFFECT PTE. LTD.",
+    "url": "https://apps.apple.com/kr/app/id6740909540",
+    "aka": [
+      "Manus",
+      "마누스"
+    ]
+  },
+  "runway": {
+    "label": "Runway",
+    "app": "Runway: AI 동영상·이미지 생성",
+    "seller": "Runway AI, Inc.",
+    "url": "https://apps.apple.com/kr/app/id1665024375",
+    "aka": [
+      "Runway",
+      "런웨이"
+    ]
+  },
+  "lovable": {
+    "label": "Lovable",
+    "app": "Lovable: Build Apps With AI",
+    "seller": "Lovable Labs Incorporated",
+    "url": "https://apps.apple.com/kr/app/id6757471107",
+    "aka": [
+      "Lovable",
+      "러버블"
+    ]
+  },
+  "gamma": {
+    "label": "Gamma",
+    "app": "Gamma: AI Slides & Design",
+    "seller": "Gamma Tech, Inc.",
+    "url": "https://apps.apple.com/kr/app/id6768404578",
+    "aka": [
+      "Gamma"
+    ]
+  },
+  "metaai": {
+    "label": "Meta AI",
+    "app": "Meta AI",
+    "seller": "Meta Platforms, Inc.",
+    "url": "https://apps.apple.com/kr/app/id1558240027",
+    "aka": [
+      "Meta AI",
+      "메타 AI"
+    ]
+  },
+  "kling": {
+    "label": "Kling",
+    "app": "Kling AI: AI Image&Video Maker",
+    "seller": "KLING AI PTE. LTD.",
+    "url": "https://apps.apple.com/kr/app/id6738049229",
+    "aka": [
+      "Kling",
+      "클링"
+    ]
+  },
+  "wrtn": {
+    "label": "뤼튼",
+    "app": "뤼튼 - 매일 쓰는 AI",
+    "seller": "wrtn technologies Inc.",
+    "url": "https://apps.apple.com/kr/app/id6448556170",
+    "aka": [
+      "뤼튼",
+      "wrtn"
+    ]
+  },
+  "adot": {
+    "label": "에이닷",
+    "app": "에이닷올 - 모두의 AI",
+    "seller": "SK Telecom",
+    "url": "https://apps.apple.com/kr/app/id1615345993",
+    "aka": [
+      "에이닷"
+    ]
+  },
+  "mistral": {
+    "label": "Mistral",
+    "app": "Vibe by Mistral (ex-Le Chat)",
+    "seller": "MISTRAL AI",
+    "url": "https://apps.apple.com/kr/app/id6740410176",
+    "aka": [
+      "Mistral",
+      "미스트랄"
+    ]
+  },
+  "luma": {
+    "label": "Luma",
+    "app": "Luma Dream Machine",
+    "seller": "Luma AI, Inc.",
+    "url": "https://apps.apple.com/kr/app/id6478852867",
+    "aka": [
+      "Luma AI"
+    ]
+  },
+  "replit": {
+    "label": "Replit",
+    "app": "Replit: AI for Work",
+    "seller": "Replit, Inc",
+    "url": "https://apps.apple.com/kr/app/id1614022293",
+    "aka": [
+      "Replit",
+      "리플릿"
+    ]
+  },
+  "linear": {
+    "label": "Linear",
+    "app": "Linear Mobile",
+    "seller": "Linear Orbit, Inc.",
+    "url": "https://apps.apple.com/kr/app/id1645587184",
+    "aka": []
+  },
+  "liner": {
+    "label": "Liner",
+    "app": "라이너 (Liner) - AI 검색, 챗봇, 글쓰기",
+    "seller": "Liner Corp.",
+    "url": "https://apps.apple.com/kr/app/id955395198",
+    "aka": [
+      "Liner",
+      "라이너"
+    ]
+  },
+  "clovanote": {
+    "label": "클로바노트",
+    "app": "클로바노트 - 음성 그 이상의 기록",
+    "seller": "NAVER Corp.",
+    "url": "https://apps.apple.com/kr/app/id1530010245",
+    "aka": [
+      "클로바노트",
+      "클로바 노트"
+    ]
+  },
+  "capcut": {
+    "label": "CapCut",
+    "app": "CapCut: 사진 및 동영상 에디터",
+    "seller": "BYTEDANCE PTE. LTD.",
+    "url": "https://apps.apple.com/kr/app/id1500855883",
+    "aka": [
+      "CapCut",
+      "캡컷"
+    ]
+  },
+  "cursor": {
+    "label": "Cursor",
+    "app": "cursor.com",
+    "seller": "cursor.com",
+    "url": "https://cursor.com",
+    "aka": [
+      "Cursor",
+      "커서 AI"
+    ]
+  },
+  "openai": {
+    "label": "OpenAI",
+    "app": "openai.com",
+    "seller": "openai.com",
+    "url": "https://openai.com",
+    "aka": [
+      "OpenAI",
+      "오픈AI",
+      "오픈에이아이"
+    ]
+  },
+  "anthropic": {
+    "label": "Anthropic",
+    "app": "www.anthropic.com",
+    "seller": "www.anthropic.com",
+    "url": "https://www.anthropic.com",
+    "aka": [
+      "Anthropic",
+      "앤트로픽",
+      "앤스로픽"
+    ]
+  },
+  "antigravity": {
+    "label": "Antigravity",
+    "app": "antigravity.google",
+    "seller": "antigravity.google",
+    "url": "https://antigravity.google",
+    "aka": [
+      "Antigravity",
+      "안티그래비티"
+    ]
+  },
+  "n8n": {
+    "label": "n8n",
+    "app": "n8n.io",
+    "seller": "n8n.io",
+    "url": "https://n8n.io",
+    "aka": [
+      "n8n"
+    ]
+  },
+  "vercel": {
+    "label": "Vercel",
+    "app": "vercel.com",
+    "seller": "vercel.com",
+    "url": "https://vercel.com",
+    "aka": [
+      "Vercel",
+      "버셀"
+    ]
+  },
+  "supabase": {
+    "label": "Supabase",
+    "app": "supabase.com",
+    "seller": "supabase.com",
+    "url": "https://supabase.com",
+    "aka": [
+      "Supabase",
+      "수파베이스"
+    ]
+  }
+}

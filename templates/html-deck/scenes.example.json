@@ -1,0 +1,200 @@
+{
+  "title": "AI 비서 에이전트, 어떻게 고를까",
+  "theme": "paper",
+  "scenes": [
+    {
+      "headline": "AI 비서 어떻게 고를까?",
+      "diagram": "title",
+      "data": {
+        "sub": "스터디 3주차 · 비서 A, B, C 비교",
+        "icon": "robot"
+      },
+      "note": "오늘 다룰 것: 고르는 기준 세 가지와 일주일 사용 결과."
+    },
+    {
+      "headline": "매번 같은 설명을 다시 한다",
+      "diagram": "progress",
+      "data": {
+        "items": [
+          {
+            "label": "\"내 일정 정리해줘\"",
+            "percent": 20
+          },
+          {
+            "label": "\"아까 말한 그 일정\"",
+            "percent": 0
+          }
+        ],
+        "loop": "처음부터"
+      },
+      "note": "문제 제기. 기억이 없으면 두 번째 요청에서 다시 설명해야 한다."
+    },
+    {
+      "headline": "기준은 딱 세 가지다",
+      "diagram": "icons",
+      "data": {
+        "items": [
+          {
+            "icon": "memory",
+            "label": "기억"
+          },
+          {
+            "icon": "link",
+            "label": "도구 연결"
+          },
+          {
+            "icon": "bolt",
+            "label": "자동 실행"
+          }
+        ]
+      }
+    },
+    {
+      "headline": "비서는 이렇게 일한다",
+      "diagram": "flow",
+      "data": {
+        "nodes": [
+          {
+            "text": "요청",
+            "icon": "chat"
+          },
+          {
+            "text": "기억 확인",
+            "icon": "memory"
+          },
+          {
+            "text": "도구 실행",
+            "icon": "bolt"
+          },
+          {
+            "text": "답변",
+            "icon": "check"
+          }
+        ]
+      }
+    },
+    {
+      "headline": "기억이 있으면 설명이 줄어든다",
+      "diagram": "pair",
+      "data": {
+        "left": {
+          "title": "기억 없음",
+          "lines": [
+            "매번 배경 설명",
+            "같은 질문 반복"
+          ],
+          "badge": "×",
+          "icon": "question"
+        },
+        "right": {
+          "title": "기억 있음",
+          "lines": [
+            "이전 대화 이어감",
+            "내 방식에 맞춤"
+          ],
+          "badge": "✓",
+          "invert": true,
+          "icon": "memory"
+        }
+      }
+    },
+    {
+      "headline": "시키기 전에 권한부터 본다",
+      "diagram": "card",
+      "theme": "night",
+      "data": {
+        "title": "permissions.md",
+        "lines": [
+          "읽기: 캘린더, 메일",
+          "쓰기: 캘린더만",
+          "결제: 항상 물어보기"
+        ],
+        "pill": "어디까지?"
+      }
+    },
+    {
+      "headline": "일주일 써본 결과",
+      "diagram": "compare",
+      "data": {
+        "columns": [
+          {
+            "text": "비서 A",
+            "icon": "chat"
+          },
+          {
+            "text": "비서 B",
+            "icon": "robot"
+          },
+          {
+            "text": "비서 C",
+            "icon": "phone"
+          }
+        ],
+        "rows": [
+          "기억",
+          "도구 연결",
+          "자동 실행"
+        ],
+        "cells": [
+          [
+            "o",
+            "o",
+            "x"
+          ],
+          [
+            "o",
+            "x",
+            "o"
+          ],
+          [
+            "x",
+            "o",
+            "o"
+          ]
+        ]
+      },
+      "note": "예시용 가상 결과다. 실제 발표에서는 직접 써본 결과로 바꾼다."
+    },
+    {
+      "headline": "써보고 고치고 다시 맡긴다",
+      "diagram": "cycle",
+      "data": {
+        "nodes": [
+          {
+            "text": "맡긴다",
+            "icon": "robot"
+          },
+          {
+            "text": "결과 확인",
+            "icon": "search"
+          },
+          {
+            "text": "지침 수정",
+            "icon": "pen"
+          }
+        ],
+        "center": "매주 반복"
+      }
+    },
+    {
+      "headline": "고르기 전에 이것만 확인하자",
+      "diagram": "checklist",
+      "data": {
+        "title": "체크리스트",
+        "items": [
+          {
+            "text": "내가 자주 하는 일 세 가지",
+            "checked": true
+          },
+          {
+            "text": "연결해야 하는 도구",
+            "checked": true
+          },
+          {
+            "text": "맡겨도 되는 범위"
+          }
+        ]
+      }
+    }
+  ]
+}
